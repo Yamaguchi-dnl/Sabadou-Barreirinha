@@ -15,9 +15,6 @@ const ptSans = PT_Sans({
 export const metadata: Metadata = {
   title: 'SABADOU - FLAME',
   description: 'Página de inscrição para o evento Sabadou.',
-  icons: {
-    icon: '/favicon.ico',
-  },
 };
 
 export default function RootLayout({
