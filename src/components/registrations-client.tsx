@@ -46,6 +46,11 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
   const [registrations, setRegistrations] = React.useState(initialData);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [filter, setFilter] = React.useState<"all" | "paid" | "pending" | "partial">("all");
+  const [isClient, setIsClient] = React.useState(false);
+
+  React.useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handlePaymentChange = async (id: string, p1: boolean, p2: boolean) => {
     const originalState = registrations.find(reg => reg.id === id);
@@ -165,12 +170,14 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
                          <DropdownMenuCheckboxItem checked={filter === 'partial'} onCheckedChange={() => setFilter('partial')}>Parcial</DropdownMenuCheckboxItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <Button variant="outline" asChild>
-                    <CSVLink data={csvData} headers={csvHeaders} filename={"inscricoes-sabadou.csv"} className="flex items-center w-full md:w-auto justify-center">
-                        <Download className="mr-2 h-4 w-4" />
-                        Exportar
-                    </CSVLink>
-                </Button>
+                 {isClient &&
+                    <Button variant="outline" asChild>
+                        <CSVLink data={csvData} headers={csvHeaders} filename={"inscricoes-sabadou.csv"} className="flex items-center w-full md:w-auto justify-center">
+                            <Download className="mr-2 h-4 w-4" />
+                            Exportar
+                        </CSVLink>
+                    </Button>
+                 }
             </div>
         </div>
 
