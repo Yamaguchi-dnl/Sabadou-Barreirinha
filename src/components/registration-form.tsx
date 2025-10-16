@@ -55,6 +55,7 @@ export function RegistrationForm() {
       cpf: "",
       phone: "",
       observations: "",
+      age: undefined,
     },
   });
 
