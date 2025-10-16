@@ -52,7 +52,7 @@ type RegistrationsClientProps = {
 export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
   const { toast } = useToast();
   const [registrations, setRegistrations] = React.useState<Registration[]>(initialData);
-  const [loading, setLoading] = React.useState(initialData.length === 0); // Só mostra loading se não houver dados iniciais
+  const [loading, setLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [filter, setFilter] = React.useState<"all" | "paid" | "pending" | "partial">("all");
   const [isClient, setIsClient] = React.useState(false);
@@ -62,6 +62,7 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
     setIsClient(true);
     if (!firestore) return;
 
+    setLoading(true);
     const registrationsCollection = collection(firestore, "registrations");
     const q = query(registrationsCollection, orderBy("createdAt", "desc"));
     
@@ -84,7 +85,7 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
         } as Registration;
       });
       setRegistrations(regs);
-      if (loading) setLoading(false);
+      setLoading(false);
     }, (error) => {
         console.error("Error fetching registrations: ", error);
         toast({
@@ -96,7 +97,7 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
     });
 
     return () => unsubscribe();
-  }, [firestore, toast, loading]);
+  }, [firestore, toast]);
 
 
   const handlePaymentChange = async (id: string, p1: boolean, p2: boolean) => {

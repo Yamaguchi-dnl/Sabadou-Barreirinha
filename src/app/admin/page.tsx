@@ -1,6 +1,4 @@
 import { RegistrationsClient } from "@/components/registrations-client";
-import { firestore } from "@/firebase/server";
-import type { Registration } from "@/lib/types";
 
 const Dot = ({ style }: { style: React.CSSProperties }) => <span className="absolute h-1.5 w-1.5 rounded-full bg-primary/50" style={style} />;
 
@@ -17,44 +15,7 @@ const BackgroundArt = () => (
     </div>
 );
 
-async function getInitialRegistrations() {
-  try {
-    const registrationsCollection = firestore.collection("registrations").orderBy("createdAt", "desc");
-    const snapshot = await registrationsCollection.get();
-
-    if (snapshot.empty) {
-        return [];
-    }
-
-    const regs = snapshot.docs.map(doc => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        name: data.name,
-        cpf: data.cpf,
-        age: data.age,
-        email: data.email,
-        phone: data.phone,
-        paymentMethod: data.paymentMethod,
-        paymentP1: data.paymentP1,
-        paymentP2: data.paymentP2,
-        observations: data.observations,
-        createdAt: data.createdAt.toDate().toISOString(),
-        updatedAt: data.updatedAt.toDate().toISOString(),
-      } as Registration;
-    });
-
-    return regs;
-  } catch (error) {
-    console.error("Failed to fetch initial registrations:", error);
-    // Em caso de erro no servidor, retornamos um array vazio e o cliente tentará buscar.
-    return [];
-  }
-}
-
-export default async function AdminPage() {
-  const initialRegistrations = await getInitialRegistrations();
-
+export default function AdminPage() {
   return (
     <div className="relative flex min-h-dvh w-full flex-col items-center bg-white p-4 sm:p-6 md:p-8 lg:p-12">
       <BackgroundArt />
@@ -69,7 +30,7 @@ export default async function AdminPage() {
         </header>
 
         <main>
-          <RegistrationsClient initialData={initialRegistrations} />
+          <RegistrationsClient initialData={[]} />
         </main>
       </div>
     </div>
