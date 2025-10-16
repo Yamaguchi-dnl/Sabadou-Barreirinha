@@ -71,6 +71,8 @@ const InteractiveBackground: React.FC = () => {
 
         const animate = () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Define a cor das partículas para a cor primária do site (vermelho)
             ctx.fillStyle = 'hsla(var(--primary) / 0.5)';
 
             particles.forEach(p => {
@@ -93,7 +95,7 @@ const InteractiveBackground: React.FC = () => {
                     p.y += (dy / dist) * force * 2;
                 }
 
-                // Draw particle
+                // Desenha a partícula como um círculo perfeito
                 ctx.beginPath();
                 ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                 ctx.fill();
