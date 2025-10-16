@@ -45,13 +45,13 @@ export default function Home() {
                   alt="Sabadou"
                   width={400}
                   height={150}
-                  className="drop-shadow-lg"
+                  className="drop-shadow-lg transition-transform duration-300 hover:scale-105"
                   priority
                 />
               </div>
             )}
             <div className="animate-fade-in-right">
-              <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform">
+              <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform duration-300">
                 <Link href="/inscricao">Inscreva-se Agora</Link>
               </Button>
             </div>
