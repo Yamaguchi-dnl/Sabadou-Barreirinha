@@ -1,65 +1,50 @@
 /**
- * @fileOverview Firestore Security Rules for the event registration application.
+ * @file Firestore Security Rules
+ * @description This ruleset manages access to event registrations.
  *
  * Core Philosophy:
- * This ruleset adopts a public read, owner-only write model for registrations. Any user can view the list of registrations, but only authenticated users can create, update, or delete them.
+ *  This ruleset allows anyone to create registrations, but restricts reading and modifying
+ *  registrations to authenticated users only.  This ensures that registrations are
+ *  submitted freely while protecting registrant data from public access.
  *
  * Data Structure:
- * Registrations are stored in the top-level `/registrations/{registrationId}` collection.
+ *  All registration data is stored in the `/registrations/{registrationId}` collection.
  *
  * Key Security Decisions:
- * - Public Read: The `registrations` collection is publicly readable to facilitate event promotion and information sharing.
- * - Owner-Only Writes: Only authenticated users can create, update, or delete registration documents. This is enforced by requiring that the `createdAt` field matches the authenticated user's UID. The `updatedAt` is managed automatically.
- *
+ *  - Public Write Access:  Unauthenticated users can create new registrations.
+ *  - Authenticated Read Access:  Only authenticated users can read registrations.
+ *  - Authenticated Update/Delete Access: Only authenticated users can update or delete registrations.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages access to the /registrations/{registrationId} collection.
+     * @description Controls access to the /registrations collection.
      * @path /registrations/{registrationId}
-     * @allow (get, list): Any user can view registrations.
-     * @allow (create): Authenticated users can create new registrations, provided the createdAt field matches their UID.
-     * @allow (update, delete): Only the creator of a registration can modify or delete it.
-     * @deny (create): Unauthenticated users cannot create registrations.
-     * @deny (update): Users cannot update registrations they do not own.
-     * @deny (delete): Users cannot delete registrations they do not own.
-     * @principle Allows public read access while restricting write access to the owner.
+     * @allow (create) - Any unauthenticated user can create a registration.
+     * @allow (get, list) - Authenticated users can read registrations.
+     * @deny (get, list) - Unauthenticated users cannot read registrations.
+     * @allow (update, delete) - Authenticated users can update or delete registrations.
+     * @deny (update, delete) - Unauthenticated users cannot update or delete registrations.
+     * @principle Allows public write access, but restricts read access to logged-in users.
      */
     match /registrations/{registrationId} {
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && isExistingOwner(registrationId);
+      // Allow anyone to create a registration
+      allow create: if true;
 
+      // Allow read access to authenticated users only.
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+
+      // Allow update and delete access to authenticated users only.
+      allow update: if isSignedIn();
+      allow delete: if isSignedIn();
     }
 
-    // --- Helper Functions ---
-
-    /**
-     * @description Checks if the request is authenticated.
-     * @returns {boolean} True if the request is authenticated, false otherwise.
-     */
+    // Helper function to determine if a user is signed in.
     function isSignedIn() {
       return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the authenticated user is the owner of the registration.
-     * @param {string} registrationId - The ID of the registration document.
-     * @returns {boolean} True if the user is the owner, false otherwise.
-     */
-    function isOwner(registrationId) {
-      return request.auth.uid == registrationId;
-    }
-
-    /**
-     * @description Checks if the registration exists and the authenticated user is the owner.
-     * @param {string} registrationId - The ID of the registration document.
-     * @returns {boolean} True if the registration exists and the user is the owner, false otherwise.
-     */
-    function isExistingOwner(registrationId) {
-      return isOwner(registrationId) && resource != null;
     }
   }
 }
