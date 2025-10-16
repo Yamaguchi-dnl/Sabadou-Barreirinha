@@ -26,12 +26,7 @@ export function FirebaseClientProvider({
   useEffect(() => {
     const init = async () => {
       try {
-        const firebaseInstances = await initializeFirebase();
-        // A simple check to see if config is still placeholder
-        if (firebaseInstances.app.options.apiKey === 'API_KEY') {
-           setError("Firebase config is not set. Please add your Firebase project's configuration in src/firebase/config.ts");
-           return;
-        }
+        const firebaseInstances = initializeFirebase();
         setFirebase(firebaseInstances);
       } catch (e: any) {
         console.error("Firebase initialization failed:", e);
