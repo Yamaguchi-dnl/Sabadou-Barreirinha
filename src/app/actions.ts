@@ -1,6 +1,8 @@
 "use server";
 
 import { z } from "zod";
+import { initializeFirebase } from "@/firebase/server";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -31,7 +33,6 @@ export async function registerUser(
   const validatedFields = formSchema.safeParse(values);
 
   if (!validatedFields.success) {
-    // Extrai a primeira mensagem de erro para ser mais amigável
     const firstError = validatedFields.error.errors[0]?.message;
     return {
       success: false,
@@ -39,24 +40,14 @@ export async function registerUser(
     };
   }
 
-  const { name, email, cpf, age, phone, paymentMethod, observations } = validatedFields.data;
-
   try {
-    // In a real application, you would store the data in a database.
-    // For this example, we will just log it to the console.
-    console.log("Nova inscrição recebida:");
-    console.log("Nome:", name);
-    console.log("CPF:", cpf);
-    console.log("Idade:", age);
-    console.log("E-mail:", email);
-    console.log("Telefone:", phone);
-    console.log("Forma de Pagamento:", paymentMethod);
-    console.log("Observações:", observations);
+    const { firestore } = await initializeFirebase();
+    const registrationsCollection = collection(firestore, "registrations");
 
-    // Simulate network delay to show pending state
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // You can handle potential database errors in a real app
+    await addDoc(registrationsCollection, {
+      ...validatedFields.data,
+      createdAt: serverTimestamp(),
+    });
     
     return {
       success: true,
