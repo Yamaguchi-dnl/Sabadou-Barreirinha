@@ -4,56 +4,86 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { registerUser } from "@/app/actions";
-import { useEffect } from "react";
-import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import { useState } from "react";
 import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Textarea } from "./ui/textarea";
 import { Label } from "@/components/ui/label";
+import { z } from "zod";
+import { useFirestore } from "@/firebase/provider";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
+const formSchema = z.object({
+  name: z.string().min(2, { message: "O nome deve ter pelo menos 2 caracteres." }),
+  cpf: z.string().min(11, { message: "CPF deve ter pelo menos 11 caracteres." }),
+  age: z.coerce.number().min(12, "Você deve ter no mínimo 12 anos.").max(27, "Você deve ter no máximo 27 anos."),
+  email: z.string().email({ message: "Por favor, insira um e-mail válido." }),
+  phone: z.string().min(10, { message: "O telefone deve ter pelo menos 10 dígitos." }),
+  paymentMethod: z.enum(["À vista", "Parcelado 2x"], { errorMap: () => ({ message: "Por favor, selecione uma forma de pagamento." }) }),
+  observations: z.string().optional(),
+});
 
-const initialState = {
-  success: false,
-  message: "",
-};
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
-
-  return (
-    <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Enviando...
-        </>
-      ) : (
-        "Finalizar Inscrição"
-      )}
-    </Button>
-  );
-}
 
 export function RegistrationForm() {
   const { toast } = useToast();
-  const [state, formAction] = useActionState(registerUser, initialState);
+  const firestore = useFirestore();
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
-   useEffect(() => {
-    // Exibe o toast de erro apenas se houver uma mensagem e o formulário não tiver sido enviado com sucesso.
-    if (state?.message && !state.success) {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setLoading(true);
+
+    if (!firestore) {
       toast({
         variant: "destructive",
         title: "Ops! Algo deu errado.",
-        description: state.message,
+        description: "Serviço de banco de dados não disponível.",
       });
+      setLoading(false);
+      return;
     }
-  }, [state, toast]);
 
-  // Se o formulário foi enviado com sucesso, mostra a mensagem de sucesso.
-  if (state.success) {
+    const formData = new FormData(event.currentTarget);
+    const data = Object.fromEntries(formData);
+    const validatedFields = formSchema.safeParse(data);
+
+    if (!validatedFields.success) {
+      const firstError = validatedFields.error.errors[0]?.message;
+      toast({
+        variant: "destructive",
+        title: "Ops! Algo deu errado.",
+        description: firstError || "Dados inválidos. Por favor, verifique os campos e tente novamente.",
+      });
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const registrationsCollection = collection(firestore, "registrations");
+      await addDoc(registrationsCollection, {
+        ...validatedFields.data,
+        paymentP1: false,
+        paymentP2: false,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+      setSuccess(true);
+    } catch (error) {
+      console.error("Falha na inscrição:", error);
+      toast({
+        variant: "destructive",
+        title: "Ops! Algo deu errado.",
+        description: "Ocorreu um erro ao enviar sua inscrição. Tente novamente.",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  if (success) {
     return (
       <div className="flex flex-col items-center justify-center text-center p-4 space-y-4">
         <PartyPopper className="w-16 h-16 text-primary" />
@@ -68,29 +98,29 @@ export function RegistrationForm() {
 
   // Renderiza o formulário
   return (
-    <form action={formAction} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-6">
         <div className="space-y-2">
             <Label htmlFor="name">Nome Completo</Label>
-            <Input id="name" name="name" placeholder="Seu nome completo" required />
+            <Input id="name" name="name" placeholder="Seu nome completo" required disabled={loading} />
         </div>
        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="cpf">CPF</Label>
-            <Input id="cpf" name="cpf" placeholder="000.000.000-00" required />
+            <Input id="cpf" name="cpf" placeholder="000.000.000-00" required disabled={loading} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="age">Idade</Label>
-            <Input id="age" name="age" type="number" placeholder="Sua idade" required />
+            <Input id="age" name="age" type="number" placeholder="Sua idade" required disabled={loading} />
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
            <div className="space-y-2">
                 <Label htmlFor="email">E-mail</Label>
-                <Input id="email" name="email" type="email" placeholder="seu.melhor@email.com" required />
+                <Input id="email" name="email" type="email" placeholder="seu.melhor@email.com" required disabled={loading} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor="phone">Telefone (WhatsApp)</Label>
-                <Input id="phone" name="phone" placeholder="(00) 90000-0000" required />
+                <Input id="phone" name="phone" placeholder="(00) 90000-0000" required disabled={loading} />
             </div>
         </div>
 
@@ -101,11 +131,11 @@ export function RegistrationForm() {
             </p>
             <RadioGroup name="paymentMethod" required defaultValue="À vista" className="flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-4">
                 <div className="flex items-center space-x-3 space-y-0">
-                    <RadioGroupItem value="À vista" id="vista" />
+                    <RadioGroupItem value="À vista" id="vista" disabled={loading} />
                     <Label htmlFor="vista" className="font-normal">À vista (R$80,00)</Label>
                 </div>
                  <div className="flex items-center space-x-3 space-y-0">
-                    <RadioGroupItem value="Parcelado 2x" id="parcelado" />
+                    <RadioGroupItem value="Parcelado 2x" id="parcelado" disabled={loading} />
                     <Label htmlFor="parcelado" className="font-normal">Parcelado 2x (2x de R$40,00)</Label>
                 </div>
             </RadioGroup>
@@ -118,9 +148,19 @@ export function RegistrationForm() {
                 name="observations"
                 placeholder="Tem alguma alergia ou restrição alimentar? Nos informe aqui."
                 className="resize-none"
+                disabled={loading}
             />
         </div>
-      <SubmitButton />
+        <Button type="submit" className="w-full" disabled={loading}>
+          {loading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Enviando...
+            </>
+          ) : (
+            "Finalizar Inscrição"
+          )}
+        </Button>
     </form>
   );
 }

@@ -21,14 +21,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { updatePaymentStatus } from "@/app/actions";
 import type { Registration } from "@/lib/types";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Download, Search, ListFilter, UserCheck, UserX, Users } from "lucide-react";
 import { CSVLink } from "react-csv";
 import { useFirestore } from "@/firebase/provider";
-import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Skeleton } from "./ui/skeleton";
 
 const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number | string, icon: React.ElementType, isLoading?: boolean }) => (
@@ -104,6 +103,10 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
 
 
   const handlePaymentChange = async (id: string, p1: boolean, p2: boolean) => {
+    if (!firestore) {
+        toast({ variant: "destructive", title: "Erro", description: "Serviço de banco de dados não disponível." });
+        return;
+    }
     const originalState = registrations.find(reg => reg.id === id);
     if (!originalState) return;
 
@@ -111,23 +114,27 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
     setRegistrations(prev =>
       prev.map(reg => (reg.id === id ? { ...reg, paymentP1: p1, paymentP2: p2 } : reg))
     );
-
-    const result = await updatePaymentStatus(id, p1, p2);
-
-    if (!result.success) {
-      // Revert on failure
-      setRegistrations(prev =>
-        prev.map(reg => (reg.id === id ? originalState : reg))
-      );
-      toast({
-        variant: "destructive",
-        title: "Erro ao atualizar",
-        description: result.message,
-      });
-    } else {
+    
+    try {
+        const registrationRef = doc(firestore, 'registrations', id);
+        await updateDoc(registrationRef, {
+            paymentP1: p1,
+            paymentP2: p2,
+            updatedAt: serverTimestamp(),
+        });
         toast({
             title: "Status atualizado!",
             description: `A inscrição de ${originalState.name} foi atualizada.`,
+        });
+    } catch (error) {
+        // Revert on failure
+        setRegistrations(prev =>
+            prev.map(reg => (reg.id === id ? originalState : reg))
+        );
+        toast({
+            variant: "destructive",
+            title: "Erro ao atualizar",
+            description: "Ocorreu um erro no servidor.",
         });
     }
   };
