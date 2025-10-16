@@ -16,6 +16,9 @@ const BackgroundArt = () => (
 );
 
 export default function AdminPage() {
+  // Os dados serão buscados no lado do cliente em tempo real.
+  const initialRegistrations = [];
+
   return (
     <div className="relative flex min-h-dvh w-full flex-col items-center bg-white p-4 sm:p-6 md:p-8 lg:p-12">
       <BackgroundArt />
@@ -30,7 +33,7 @@ export default function AdminPage() {
         </header>
 
         <main>
-          <RegistrationsClient initialData={[]} />
+          <RegistrationsClient initialData={initialRegistrations} />
         </main>
       </div>
     </div>
