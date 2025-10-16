@@ -29,6 +29,8 @@ import { CSVLink } from "react-csv";
 import { useFirestore } from "@/firebase/provider";
 import { collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { Skeleton } from "./ui/skeleton";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
 
 const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number | string, icon: React.ElementType, isLoading?: boolean }) => (
     <Card className="flex-1 p-6">
@@ -88,8 +90,14 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
       });
       setRegistrations(regs);
       setLoading(false);
-    }, (error) => {
-        console.error("Error fetching registrations: ", error);
+    }, async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: registrationsCollection.path,
+            operation: 'list',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+
+        console.error("Error fetching registrations: ", serverError);
         toast({
             variant: "destructive",
             title: "Erro ao buscar inscrições",
@@ -115,28 +123,39 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
       prev.map(reg => (reg.id === id ? { ...reg, paymentP1: p1, paymentP2: p2 } : reg))
     );
     
-    try {
-        const registrationRef = doc(firestore, 'registrations', id);
-        await updateDoc(registrationRef, {
-            paymentP1: p1,
-            paymentP2: p2,
-            updatedAt: serverTimestamp(),
+    const registrationRef = doc(firestore, 'registrations', id);
+    const updatedData = {
+        paymentP1: p1,
+        paymentP2: p2,
+        updatedAt: serverTimestamp(),
+    };
+
+    updateDoc(registrationRef, updatedData)
+        .then(() => {
+            toast({
+                title: "Status atualizado!",
+                description: `A inscrição de ${originalState.name} foi atualizada.`,
+            });
+        })
+        .catch(async (serverError) => {
+            // Revert on failure
+            setRegistrations(prev =>
+                prev.map(reg => (reg.id === id ? originalState : reg))
+            );
+            
+            const permissionError = new FirestorePermissionError({
+                path: registrationRef.path,
+                operation: 'update',
+                requestResourceData: updatedData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+
+            toast({
+                variant: "destructive",
+                title: "Erro ao atualizar",
+                description: "Ocorreu um erro no servidor.",
+            });
         });
-        toast({
-            title: "Status atualizado!",
-            description: `A inscrição de ${originalState.name} foi atualizada.`,
-        });
-    } catch (error) {
-        // Revert on failure
-        setRegistrations(prev =>
-            prev.map(reg => (reg.id === id ? originalState : reg))
-        );
-        toast({
-            variant: "destructive",
-            title: "Erro ao atualizar",
-            description: "Ocorreu um erro no servidor.",
-        });
-    }
   };
   
   const getPaymentStatus = (reg: Registration) => {

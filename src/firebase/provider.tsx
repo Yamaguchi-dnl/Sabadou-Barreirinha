@@ -4,6 +4,7 @@ import { createContext, useContext, ReactNode } from 'react';
 import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 type FirebaseContextType = {
   app: FirebaseApp | null;
@@ -32,6 +33,7 @@ export function FirebaseProvider({
 }: FirebaseProviderProps) {
   return (
     <FirebaseContext.Provider value={{ app, auth, firestore }}>
+      <FirebaseErrorListener />
       {children}
     </FirebaseContext.Provider>
   );

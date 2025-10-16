@@ -13,6 +13,9 @@ import { Label } from "@/components/ui/label";
 import { z } from "zod";
 import { useFirestore } from "@/firebase/provider";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { errorEmitter } from "@/firebase/error-emitter";
+import { FirestorePermissionError } from "@/firebase/errors";
+
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "O nome deve ter pelo menos 2 caracteres." }),
@@ -60,26 +63,37 @@ export function RegistrationForm() {
       return;
     }
 
-    try {
-      const registrationsCollection = collection(firestore, "registrations");
-      await addDoc(registrationsCollection, {
+    const registrationsCollection = collection(firestore, "registrations");
+    const newRegistrationData = {
         ...validatedFields.data,
         paymentP1: false,
         paymentP2: false,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-      });
-      setSuccess(true);
-    } catch (error) {
-      console.error("Falha na inscrição:", error);
-      toast({
-        variant: "destructive",
-        title: "Ops! Algo deu errado.",
-        description: "Ocorreu um erro ao enviar sua inscrição. Tente novamente.",
-      });
-    } finally {
-      setLoading(false);
-    }
+    };
+
+    addDoc(registrationsCollection, newRegistrationData)
+        .then(() => {
+            setSuccess(true);
+        })
+        .catch(async (serverError) => {
+            const permissionError = new FirestorePermissionError({
+                path: registrationsCollection.path,
+                operation: 'create',
+                requestResourceData: newRegistrationData,
+            });
+            errorEmitter.emit('permission-error', permissionError);
+            
+            console.error("Falha na inscrição:", serverError);
+            toast({
+                variant: "destructive",
+                title: "Ops! Algo deu errado.",
+                description: "Ocorreu um erro ao enviar sua inscrição. Tente novamente.",
+            });
+        })
+        .finally(() => {
+            setLoading(false);
+        });
   };
 
 
