@@ -1,3 +1,4 @@
+
 "use client";
 
 import { RegistrationForm } from "@/components/registration-form";
@@ -20,22 +21,102 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
+import React, { useRef, useEffect } from 'react';
 
-const Dot = ({ style }: { style: React.CSSProperties }) => <span className="absolute h-1.5 w-1.5 rounded-full bg-primary/50" style={style} />;
+type Particle = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+};
 
-const BackgroundArt = () => (
-    <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <Dot style={{ top: '10%', left: '15%' }} />
-        <Dot style={{ top: '20%', left: '80%' }} />
-        <Dot style={{ top: '5%', left: '92%' }} />
-        <Dot style={{ top: '60%', left: '95%' }} />
-        <Dot style={{ top: '85%', left: '88%' }} />
-        <Dot style={{ top: '90%', left: '10%' }} />
-        <Dot style={{ top: '40%', left: '5%' }} />
-        <Dot style={{ top: '70%', left: '30%' }} />
-    </div>
-);
+const InteractiveBackground: React.FC = () => {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const mouse = useRef({ x: -100, y: -100 });
 
+    useEffect(() => {
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let animationFrameId: number;
+        let particles: Particle[] = [];
+
+        const resizeCanvas = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            createParticles();
+        };
+
+        const createParticles = () => {
+            particles = [];
+            const particleCount = Math.floor((canvas.width * canvas.height) / 20000);
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    radius: Math.random() * 1.5 + 0.5,
+                });
+            }
+        };
+
+        const handleMouseMove = (event: MouseEvent) => {
+            mouse.current = { x: event.clientX, y: event.clientY };
+        };
+
+        const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'hsla(var(--primary) / 0.5)';
+
+            particles.forEach(p => {
+                // Movement
+                p.x += p.vx;
+                p.y += p.vy;
+
+                // Wall collision
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                // Mouse interaction
+                const dx = p.x - mouse.current.x;
+                const dy = p.y - mouse.current.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 100) { // Interaction radius
+                    const force = (100 - dist) / 100;
+                    p.x += (dx / dist) * force * 2;
+                    p.y += (dy / dist) * force * 2;
+                }
+
+                // Draw particle
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            animationFrameId = requestAnimationFrame(animate);
+        };
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('mousemove', handleMouseMove);
+        
+        resizeCanvas();
+        animate();
+
+        return () => {
+            window.removeEventListener('resize', resizeCanvas);
+            window.removeEventListener('mousemove', handleMouseMove);
+            cancelAnimationFrame(animationFrameId);
+        };
+    }, []);
+
+    return <canvas ref={canvasRef} className="absolute inset-0 z-0 w-full h-full pointer-events-auto" />;
+};
 
 export default function InscricaoPage() {
   const logoImage = PlaceHolderImages.find((p) => p.id === "hero-image");
@@ -59,7 +140,7 @@ export default function InscricaoPage() {
 
   return (
     <div className="relative flex flex-col min-h-dvh items-center justify-center bg-gray-100 dark:bg-gray-900 p-4 py-12 overflow-hidden">
-       <BackgroundArt />
+       <InteractiveBackground />
        <div className="z-10 w-full flex flex-col items-center">
         <div className="mb-8">
           <Link href="/">
