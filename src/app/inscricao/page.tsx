@@ -56,7 +56,7 @@ export default function InscricaoPage() {
           )}
         </Link>
       </div>
-      <Card className="w-full max-w-md">
+      <Card className="w-full max-w-lg md:max-w-2xl">
         <CardHeader className="text-center">
           <CardTitle>Inscrição Sabadou</CardTitle>
           <CardDescription>
