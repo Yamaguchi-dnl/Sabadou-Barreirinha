@@ -1,31 +1,41 @@
 /**
- * @fileoverview Firestore Security Rules for the event registration application.
+ * @fileOverview Firestore Security Rules for the event registration app.
  *
  * Core Philosophy:
- * This ruleset prioritizes ease of prototyping with an open read policy and secure write policies. It does NOT enforce data validation.
+ * This ruleset allows anyone to read the list of registrations, but restricts creation, updating, and deletion of registrations to authenticated users.
  *
  * Data Structure:
- * Registrations are stored in the top-level `/registrations` collection.
+ * The data consists of a top-level `/registrations/{registrationId}` collection where each document represents an event registration.
  *
  * Key Security Decisions:
- * - Public Read: All registrations are publicly readable, with the intention that the event details are widely accessible.
- * - Open Writes: Currently, create, update, and delete operations are allowed for easy development.
- *   In the future, it is recommended to implement authentication to control write access.
+ * - Unauthenticated users can list all registrations.
+ * - Only authenticated users can create, update, or delete registrations.
+ * - No schema validation is enforced beyond requiring authentication for writes.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read registration data.
+     * @description Rules for the /registrations collection. Allows anyone to read, but restricts write access to authenticated users.
      * @path /registrations/{registrationId}
-     * @allow (get, list) - Any user can read registration data.
-     * @deny (create, update, delete) - No one can currently write data. To enable write access, implement authentication and user roles.
-     * @principle Public read access for event details.
+     * @allow (get, list): Any user can read registration data.
+     * @allow (create): An authenticated user can create a registration.
+     * @allow (update, delete): An authenticated user can update or delete a registration.
+     * @deny (create): An unauthenticated user cannot create a registration.
+     * @deny (update, delete): An unauthenticated user cannot update or delete a registration.
+     * @principle Allows public read access while restricting write access to authenticated users.
      */
     match /registrations/{registrationId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
+    }
+
+    // --- Helper Functions ---
+    function isSignedIn() {
+      return request.auth != null;
     }
   }
 }
