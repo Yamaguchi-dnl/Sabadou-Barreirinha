@@ -67,48 +67,6 @@ export default function Home() {
             </Dialog>
           </div>
         </section>
-
-        {/* Features Section */}
-        <section className="py-16 md:py-24 bg-background">
-          <div className="container mx-auto px-4">
-            <div className="max-w-3xl mx-auto text-center mb-12">
-              <h2 className="text-3xl md:text-4xl font-bold mb-4">O que esperar do Sabadou?</h2>
-              <p className="text-muted-foreground text-lg">
-                Uma experiência completa pensada para abençoar a sua vida.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-              <div className="text-center p-6 bg-card rounded-xl shadow-sm border transform hover:-translate-y-2 transition-transform duration-300">
-                <div className="inline-block p-4 bg-primary/10 rounded-full mb-4">
-                  <Users className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Comunidade</h3>
-                <p className="text-muted-foreground">Conecte-se com pessoas que compartilham da mesma fé e propósito.</p>
-              </div>
-              <div className="text-center p-6 bg-card rounded-xl shadow-sm border transform hover:-translate-y-2 transition-transform duration-300">
-                <div className="inline-block p-4 bg-primary/10 rounded-full mb-4">
-                  <Church className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Adoração</h3>
-                <p className="text-muted-foreground">Um tempo poderoso de louvor e adoração com uma banda incrível.</p>
-              </div>
-              <div className="text-center p-6 bg-card rounded-xl shadow-sm border transform hover:-translate-y-2 transition-transform duration-300">
-                <div className="inline-block p-4 bg-primary/10 rounded-full mb-4">
-                  <Calendar className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Programação Especial</h3>
-                <p className="text-muted-foreground">Palestras, dinâmicas e momentos que irão impactar sua vida.</p>
-              </div>
-              <div className="text-center p-6 bg-card rounded-xl shadow-sm border transform hover:-translate-y-2 transition-transform duration-300">
-                <div className="inline-block p-4 bg-primary/10 rounded-full mb-4">
-                  <MapPin className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold mb-2">Localização Central</h3>
-                <p className="text-muted-foreground">Fácil acesso e uma estrutura preparada para te receber.</p>
-              </div>
-            </div>
-          </div>
-        </section>
       </main>
       <Footer />
     </div>
