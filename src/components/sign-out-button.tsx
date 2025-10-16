@@ -14,8 +14,8 @@ export function SignOutButton() {
   const handleSignOut = async () => {
     if (auth) {
       await signOut(auth);
-      // Forçar a reavaliação do middleware
-      router.refresh(); 
+      // Após o logout, o hook useUser na página de admin irá detectar a ausência do usuário
+      // e redirecionar para a página de login.
       router.push('/login');
     }
   };

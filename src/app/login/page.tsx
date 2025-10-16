@@ -43,6 +43,7 @@ export default function LoginPage() {
 
 
   useEffect(() => {
+    // Se o usuário já estiver logado, redirecione para o admin
     if (!isUserLoading && user) {
       router.push('/admin');
     }
@@ -81,6 +82,9 @@ export default function LoginPage() {
         case 'auth/operation-not-allowed':
           errorMessage = 'O login por e-mail/senha não está ativado no Firebase. Por favor, ative-o no Console do Firebase em Authentication > Sign-in method.';
           break;
+        case 'auth/api-key-not-valid':
+             errorMessage = 'A chave de API do Firebase é inválida. Verifique a configuração do seu projeto.';
+             break;
       }
       setLoginError(errorMessage);
     } finally {
@@ -122,6 +126,9 @@ export default function LoginPage() {
             case 'auth/operation-not-allowed':
                 errorMessage = 'O login por e-mail/senha não está ativado no Firebase. Por favor, ative-o no Console do Firebase em Authentication > Sign-in method.';
                 break;
+            case 'auth/api-key-not-valid':
+                errorMessage = 'A chave de API do Firebase é inválida. Verifique a configuração do seu projeto.';
+                break;
         }
         setSignUpError(errorMessage);
     } finally {
@@ -129,6 +136,8 @@ export default function LoginPage() {
     }
   };
 
+  // Enquanto o estado do usuário está sendo verificado, ou se o usuário já está logado, mostre o loader.
+  // O useEffect tratará o redirecionamento.
   if (isUserLoading || user) {
     return (
         <div className="flex h-screen w-screen items-center justify-center">
@@ -137,6 +146,7 @@ export default function LoginPage() {
     );
   }
 
+  // Apenas renderiza o formulário se o usuário não estiver logado e a verificação inicial estiver completa.
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
         <div className="mb-8">
