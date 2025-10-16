@@ -27,7 +27,7 @@ const ParticlesComponent = (props: { id: string }) => {
       options={{
         background: {
             color: {
-                value: 'hsl(var(--background))',
+                value: 'transparent',
             },
         },
         fpsLimit: 60,

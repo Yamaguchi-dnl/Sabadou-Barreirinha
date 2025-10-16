@@ -46,7 +46,7 @@ export default function InscricaoPage() {
   ];
 
   return (
-    <div className="relative flex flex-col min-h-dvh items-center justify-center bg-gray-100 dark:bg-gray-900 p-4 py-12 overflow-hidden">
+    <div className="relative flex flex-col min-h-dvh items-center justify-center bg-white dark:bg-gray-900 p-4 py-12 overflow-hidden">
        <ParticlesComponent id="tsparticles" />
        <div className="z-10 w-full flex flex-col items-center">
         <div className="mb-8 animate-fade-in-down">
