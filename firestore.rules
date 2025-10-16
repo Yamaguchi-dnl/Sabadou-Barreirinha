@@ -1,45 +1,41 @@
 /**
- * @file Firestore Security Rules
- * @description This ruleset governs access to the 'registrations' collection.
+ * @fileoverview Firestore Security Rules for the event registration application.
  *
  * Core Philosophy:
- * This ruleset is in prototyping mode and focuses on authorization. It allows anyone to create registrations, but restricts updates and deletes.
+ * This ruleset allows anyone to create a registration.
  *
  * Data Structure:
- * The primary data resides in the `/registrations/{registrationId}` collection.
+ * All registration data is stored in the `/registrations/{registrationId}` collection.
  *
  * Key Security Decisions:
- * - Public creation of registration documents is allowed.
- * - Updates and deletes are forbidden during the prototyping phase to prevent accidental data loss.
- * - Schema validation is relaxed to allow rapid iteration.
+ * - Public registration creation is allowed, so no authentication is required.
+ * - Schema validation is omitted to support prototyping.
+ *
+ * Denormalization for Authorization:
+ *  Not applicable, as this ruleset doesn't require any authorization checks.
+ * Structural Segregation:
+ *  Not applicable, as there is only one registration collection.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to create a registration, but restricts updates and deletes.
+     * @description Allows anyone to create, read, and list event registrations. Write permissions are open to all users.
      * @path /registrations/{registrationId}
-     * @allow (create) - Any authenticated user can create a new registration.
-     * @deny (update) - No one can update a registration during the prototyping phase.
-     * @deny (delete) - No one can delete a registration during the prototyping phase.
-     * @principle Allows open creation of registrations, but locks down updates/deletes for safety.
+     * @allow (create) Anyone can create a registration.
+     * @allow (get) Anyone can read a registration.
+     * @allow (list) Anyone can list registrations.
+     * @deny (update) No one can update a registration.
+     * @deny (delete) No one can delete a registration.
+     * @principle Allows unauthenticated users to submit registrations.
      */
     match /registrations/{registrationId} {
-      allow get, list: if true;
-      allow create: if isSignedIn();
+      allow create: if true;
+      allow get: if true;
+      allow list: if true;
       allow update: if false;
       allow delete: if false;
-    }
-
-    // --- Helper Functions ---
-
-    /**
-     * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
     }
   }
 }
