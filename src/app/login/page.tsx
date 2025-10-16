@@ -77,6 +77,9 @@ export default function LoginPage() {
         case 'auth/invalid-email':
           errorMessage = 'O formato do e-mail é inválido.';
           break;
+        case 'auth/operation-not-allowed':
+          errorMessage = 'O login por e-mail/senha não está ativado no Firebase. Por favor, ative-o no Console do Firebase em Authentication > Sign-in method.';
+          break;
       }
       setLoginError(errorMessage);
     } finally {
@@ -113,6 +116,9 @@ export default function LoginPage() {
                 break;
             case 'auth/weak-password':
                 errorMessage = 'A senha é muito fraca. Ela deve ter pelo menos 6 caracteres.';
+                break;
+            case 'auth/operation-not-allowed':
+                errorMessage = 'O login por e-mail/senha não está ativado no Firebase. Por favor, ative-o no Console do Firebase em Authentication > Sign-in method.';
                 break;
         }
         setSignUpError(errorMessage);
