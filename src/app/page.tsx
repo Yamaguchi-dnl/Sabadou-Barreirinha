@@ -16,8 +16,8 @@ const Header = () => {
 };
 
 export default function Home() {
-  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
-  const logoImage = PlaceHolderImages.find(p => p.id === 'logo-image');
+  const heroImage = PlaceHolderImages.find(p => p.id === 'logo-image');
+  const logoImage = PlaceHolderImages.find(p => p.id === 'hero-image');
 
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
@@ -42,8 +42,8 @@ export default function Home() {
                 <Image 
                   src={logoImage.imageUrl}
                   alt="Sabadou"
-                  width={400}
-                  height={150}
+                  width={600}
+                  height={225}
                   className="drop-shadow-lg"
                 />
               </div>
