@@ -17,8 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { registerUser } from "@/app/actions";
-import { useEffect } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useEffect, useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
@@ -68,7 +68,7 @@ function SubmitButton() {
 
 export function RegistrationForm() {
   const { toast } = useToast();
-  const [state, formAction] = useFormState(registerUser, initialState);
+  const [state, formAction] = useActionState(registerUser, initialState);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -114,7 +114,7 @@ export function RegistrationForm() {
 
   return (
     <Form {...form}>
-      <form action={form.handleSubmit(data => formAction(data))} className="space-y-6">
+      <form action={formAction} className="space-y-6">
         <FormField
           control={form.control}
           name="name"

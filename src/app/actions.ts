@@ -30,8 +30,10 @@ type FormState = {
 
 export async function registerUser(
   prevState: FormState,
-  data: z.infer<typeof formSchema>
+  formData: FormData
 ): Promise<FormState> {
+
+  const data = Object.fromEntries(formData);
   const validatedFields = formSchema.safeParse(data);
 
   if (!validatedFields.success) {
