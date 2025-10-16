@@ -49,7 +49,7 @@ export default function InscricaoPage() {
     <div className="relative flex flex-col min-h-dvh items-center justify-center bg-gray-100 dark:bg-gray-900 p-4 py-12 overflow-hidden">
        <ParticlesComponent id="tsparticles" />
        <div className="z-10 w-full flex flex-col items-center">
-        <div className="mb-8">
+        <div className="mb-8 animate-fade-in-down">
           <Link href="/">
             {logoImage && (
               <Image
@@ -62,7 +62,7 @@ export default function InscricaoPage() {
             )}
           </Link>
         </div>
-        <Card className="w-full max-w-lg md:max-w-4xl xl:max-w-6xl">
+        <Card className="w-full max-w-lg md:max-w-4xl xl:max-w-6xl animate-fade-in-up">
           <CardHeader className="text-center">
             <CardTitle>Inscrição Sabadou</CardTitle>
             <CardDescription>

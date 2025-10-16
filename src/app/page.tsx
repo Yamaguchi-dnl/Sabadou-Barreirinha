@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
@@ -49,9 +50,11 @@ export default function Home() {
                 />
               </div>
             )}
-            <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform">
-              <Link href="/inscricao">Inscreva-se Agora</Link>
-            </Button>
+            <div className="animate-fade-in-up">
+              <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform">
+                <Link href="/inscricao">Inscreva-se Agora</Link>
+              </Button>
+            </div>
           </div>
         </section>
       </main>
