@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -55,7 +56,8 @@ export function RegistrationForm() {
       cpf: "",
       phone: "",
       observations: "",
-      age: undefined,
+      age: '' as any,
+      paymentMethod: undefined,
     },
   });
 
