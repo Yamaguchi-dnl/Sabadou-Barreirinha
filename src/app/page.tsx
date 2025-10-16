@@ -31,7 +31,7 @@ export default function Home() {
               src={heroImage.imageUrl}
               alt={heroImage.description}
               fill
-              className="object-cover"
+              className="object-cover lg:object-bottom"
               data-ai-hint={heroImage.imageHint}
               priority
             />
@@ -61,4 +61,3 @@ export default function Home() {
     </div>
   );
 }
-
