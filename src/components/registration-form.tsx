@@ -1,8 +1,6 @@
 
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -38,11 +36,10 @@ const formSchema = z.object({
   phone: z.string().min(10, {
     message: "O telefone deve ter pelo menos 10 dígitos.",
   }),
-  paymentMethod: z.enum(["À vista", "Parcelado 2x"], {
-    required_error: "Você precisa selecionar uma forma de pagamento.",
-  }),
+  paymentMethod: z.enum(["À vista", "Parcelado 2x"]),
   observations: z.string().optional(),
 });
+
 
 const initialState = {
   success: false,
@@ -70,34 +67,22 @@ export function RegistrationForm() {
   const { toast } = useToast();
   const [state, formAction] = useActionState(registerUser, initialState);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      cpf: "",
-      phone: "",
-      observations: "",
-      age: '' as any,
-      paymentMethod: undefined,
-    },
-  });
-
-  useEffect(() => {
-    if (state.success) {
-      toast({
-        title: "Inscrição Realizada!",
-        description: "Seu lugar no Sabadou está garantido. Vemos você lá!",
-      });
-      form.reset();
-    } else if (state.message) {
-      toast({
-        variant: "destructive",
-        title: "Ops! Algo deu errado.",
-        description: state.message,
-      });
+   useEffect(() => {
+    if (state?.message) {
+      if (state.success) {
+        toast({
+          title: "Inscrição Realizada!",
+          description: state.message,
+        });
+      } else {
+        toast({
+          variant: "destructive",
+          title: "Ops! Algo deu errado.",
+          description: state.message,
+        });
+      }
     }
-  }, [state, toast, form]);
+  }, [state, toast]);
 
   if (state.success) {
     return (
@@ -113,133 +98,60 @@ export function RegistrationForm() {
   }
 
   return (
-    <Form {...form}>
-      <form action={formAction} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Nome Completo</FormLabel>
-              <FormControl>
-                <Input placeholder="Seu nome completo" {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField
-            control={form.control}
-            name="cpf"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>CPF</FormLabel>
-                <FormControl>
-                  <Input placeholder="000.000.000-00" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="age"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Idade</FormLabel>
-                <FormControl>
-                  <Input type="number" placeholder="Sua idade" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <form action={formAction} className="space-y-6">
+        <div className="space-y-2">
+            <Label htmlFor="name">Nome Completo</Label>
+            <Input id="name" name="name" placeholder="Seu nome completo" required />
+        </div>
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Label htmlFor="cpf">CPF</Label>
+            <Input id="cpf" name="cpf" placeholder="000.000.000-00" required />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="age">Idade</Label>
+            <Input id="age" name="age" type="number" placeholder="Sua idade" required />
+          </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>E-mail</FormLabel>
-                <FormControl>
-                  <Input type="email" placeholder="seu.melhor@email.com" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="phone"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Telefone (WhatsApp)</FormLabel>
-                <FormControl>
-                  <Input placeholder="(00) 90000-0000" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+           <div className="space-y-2">
+                <Label htmlFor="email">E-mail</Label>
+                <Input id="email" name="email" type="email" placeholder="seu.melhor@email.com" required />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="phone">Telefone (WhatsApp)</Label>
+                <Input id="phone" name="phone" placeholder="(00) 90000-0000" required />
+            </div>
         </div>
-        <FormField
-          control={form.control}
-          name="paymentMethod"
-          render={({ field }) => (
-            <FormItem className="space-y-3">
-              <FormLabel>Forma de Pagamento (Valor Total: R$80,00)</FormLabel>
-              <FormDescription>
+
+        <div className="space-y-3">
+            <Label>Forma de Pagamento (Valor Total: R$80,00)</Label>
+            <FormDescription>
                 O pagamento deve ser feito via PIX para a chave mjbrnha@gmail.com. Sua inscrição só será confirmada após o envio do comprovante.
-              </FormDescription>
-              <FormControl>
-                <RadioGroup
-                  onValueChange={field.onChange}
-                  defaultValue={field.value}
-                  className="flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-4"
-                >
-                  <FormItem className="flex items-center space-x-3 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="À vista" />
-                    </FormControl>
-                    <FormLabel className="font-normal">
-                      À vista (R$80,00)
-                    </FormLabel>
-                  </FormItem>
-                  <FormItem className="flex items-center space-x-3 space-y-0">
-                    <FormControl>
-                      <RadioGroupItem value="Parcelado 2x" />
-                    </FormControl>
-                    <FormLabel className="font-normal">
-                      Parcelado 2x (2x de R$40,00)
-                    </FormLabel>
-                  </FormItem>
-                </RadioGroup>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="observations"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Observações</FormLabel>
-              <FormControl>
-                <Textarea
-                  placeholder="Tem alguma alergia ou restrição alimentar? Nos informe aqui."
-                  className="resize-none"
-                  {...field}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <SubmitButton />
-      </form>
-    </Form>
+            </FormDescription>
+            <RadioGroup name="paymentMethod" required className="flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-4">
+                <div className="flex items-center space-x-3 space-y-0">
+                    <RadioGroupItem value="À vista" id="vista" />
+                    <Label htmlFor="vista" className="font-normal">À vista (R$80,00)</Label>
+                </div>
+                 <div className="flex items-center space-x-3 space-y-0">
+                    <RadioGroupItem value="Parcelado 2x" id="parcelado" />
+                    <Label htmlFor="parcelado" className="font-normal">Parcelado 2x (2x de R$40,00)</Label>
+                </div>
+            </RadioGroup>
+        </div>
+
+        <div className="space-y-2">
+            <Label htmlFor="observations">Observações</Label>
+            <Textarea
+                id="observations"
+                name="observations"
+                placeholder="Tem alguma alergia ou restrição alimentar? Nos informe aqui."
+                className="resize-none"
+            />
+        </div>
+      <SubmitButton />
+    </form>
   );
 }
+
