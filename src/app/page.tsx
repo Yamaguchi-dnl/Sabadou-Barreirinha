@@ -42,8 +42,8 @@ export default function Home() {
                 <Image 
                   src={logoImage.imageUrl}
                   alt="Sabadou"
-                  width={600}
-                  height={225}
+                  width={400}
+                  height={150}
                   className="drop-shadow-lg"
                 />
               </div>
