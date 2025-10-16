@@ -117,12 +117,12 @@ export function RegistrationForm() {
                   </div>
                   <div className="p-3 bg-muted/50 rounded-lg">
                       <p className="font-semibold">2. Envie o comprovante</p>
-                      <p className="text-muted-foreground">Clique no botão abaixo para nos enviar o comprovante de pagamento pelo WhatsApp.</p>
+                      <p className="text-muted-foreground">Clique no botão abaixo para enviar o comprovante de pagamento para <span className="font-semibold text-foreground">Paulo Henrique</span> pelo WhatsApp.</p>
                   </div>
               </div>
               <DialogFooter className="sm:justify-start gap-2">
                   <Button asChild className="w-full">
-                      <a href="https://wa.me/?text=Ol%C3%A1%21%20Gostaria%20de%20enviar%20meu%20comprovante%20de%20inscri%C3%A7%C3%A3o%20para%20o%20Sabadou." target="_blank" rel="noopener noreferrer">
+                      <a href="https://wa.me/5541985251758?text=Ol%C3%A1%2C%20Paulo%20Henrique!%20Gostaria%20de%20enviar%20meu%20comprovante%20de%20inscri%C3%A7%C3%A3o%20para%20o%20Sabadou." target="_blank" rel="noopener noreferrer">
                           Enviar Comprovante
                       </a>
                   </Button>
