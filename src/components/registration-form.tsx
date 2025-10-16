@@ -11,7 +11,6 @@ import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Textarea } from "./ui/textarea";
-import { FormDescription } from "./ui/form";
 import { Label } from "@/components/ui/label";
 
 
@@ -42,19 +41,12 @@ export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUser, initialState);
 
    useEffect(() => {
-    if (state?.message) {
-      if (state.success) {
-        toast({
-          title: "Inscrição Realizada!",
-          description: state.message,
-        });
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Ops! Algo deu errado.",
-          description: state.message,
-        });
-      }
+    if (state?.message && !state.success) {
+      toast({
+        variant: "destructive",
+        title: "Ops! Algo deu errado.",
+        description: state.message,
+      });
     }
   }, [state, toast]);
 
@@ -63,7 +55,7 @@ export function RegistrationForm() {
       <div className="flex flex-col items-center justify-center text-center p-4 space-y-4">
         <PartyPopper className="w-16 h-16 text-primary" />
         <h3 className="text-xl font-semibold">Obrigado por se inscrever!</h3>
-        <p className="text-muted-foreground">Estamos animados para te ver no Sabadou.</p>
+        <p className="text-muted-foreground">Sua inscrição foi enviada com sucesso! Entraremos em contato em breve com mais informações.</p>
         <Button asChild className="w-full">
           <Link href="/">Voltar para a Home</Link>
         </Button>
@@ -100,10 +92,10 @@ export function RegistrationForm() {
 
         <div className="space-y-3">
             <Label>Forma de Pagamento (Valor Total: R$80,00)</Label>
-            <FormDescription>
+            <p className="text-[0.8rem] text-muted-foreground">
                 O pagamento deve ser feito via PIX para a chave mjbrnha@gmail.com. Sua inscrição só será confirmada após o envio do comprovante.
-            </FormDescription>
-            <RadioGroup name="paymentMethod" required className="flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-4">
+            </p>
+            <RadioGroup name="paymentMethod" required defaultValue="À vista" className="flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-4">
                 <div className="flex items-center space-x-3 space-y-0">
                     <RadioGroupItem value="À vista" id="vista" />
                     <Label htmlFor="vista" className="font-normal">À vista (R$80,00)</Label>
