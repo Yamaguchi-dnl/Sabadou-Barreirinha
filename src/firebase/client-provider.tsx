@@ -6,7 +6,6 @@ import { FirebaseProvider } from './provider';
 import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
-import { AuthProvider } from './auth/use-user';
 
 type FirebaseClientProviderProps = {
   children: ReactNode;
@@ -39,7 +38,7 @@ export function FirebaseClientProvider({
       auth={firebase.auth}
       firestore={firebase.firestore}
     >
-      <AuthProvider>{children}</AuthProvider>
+      {children}
     </FirebaseProvider>
   );
 }

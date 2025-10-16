@@ -66,24 +66,10 @@
         "paymentMethod",
         "createdAt"
       ]
-    },
-    "user": {
-      "title": "User",
-      "description": "Represents an authenticated user.",
-      "type": "object",
-      "properties": {
-        "email": {
-          "type": "string",
-          "format": "email"
-        },
-        "uid": {
-          "type": "string"
-        }
-      }
     }
   },
   "auth": {
-    "providers": ["email-password"]
+    "providers": []
   },
   "firestore": {
     "/registrations/{registrationId}": {

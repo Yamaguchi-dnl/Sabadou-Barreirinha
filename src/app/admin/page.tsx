@@ -1,8 +1,6 @@
 
 import { RegistrationsClient } from "@/components/registrations-client";
-import { SignOutButton } from "@/components/auth-buttons";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
 
 const Dot = ({ style }: { style: React.CSSProperties }) => <span className="absolute h-1.5 w-1.5 rounded-full bg-primary/50" style={style} />;
 
@@ -31,12 +29,6 @@ export default function AdminPage() {
                     Visualize e gerencie todas as inscrições para o evento.
                 </p>
             </div>
-            <SignOutButton>
-              <Button variant="outline">
-                <LogOut className="mr-2 h-4 w-4" />
-                Sair
-              </Button>
-            </SignOutButton>
         </header>
 
         <main>
