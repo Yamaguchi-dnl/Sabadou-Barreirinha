@@ -2,7 +2,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useFormState } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +17,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { registerUser } from "@/app/actions";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useFormState, useFormStatus } from "react-dom";
 import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
@@ -43,10 +44,32 @@ const formSchema = z.object({
   observations: z.string().optional(),
 });
 
+const initialState = {
+  success: false,
+  message: "",
+};
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button type="submit" className="w-full" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Enviando...
+        </>
+      ) : (
+        "Finalizar Inscrição"
+      )}
+    </Button>
+  );
+}
+
 export function RegistrationForm() {
   const { toast } = useToast();
-  const [formSubmitted, setFormSubmitted] = useState(false);
-  
+  const [state, formAction] = useFormState(registerUser, initialState);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -60,27 +83,23 @@ export function RegistrationForm() {
     },
   });
 
-  const { isSubmitting, isSubmitSuccessful } = form.formState;
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    const result = await registerUser({ success: false, message: '' }, values);
-
-    if (result.success) {
+  useEffect(() => {
+    if (state.success) {
       toast({
         title: "Inscrição Realizada!",
         description: "Seu lugar no Sabadou está garantido. Vemos você lá!",
       });
-      setFormSubmitted(true);
-    } else {
+      form.reset();
+    } else if (state.message) {
       toast({
         variant: "destructive",
         title: "Ops! Algo deu errado.",
-        description: result.message || "Não foi possível completar sua inscrição. Tente novamente.",
+        description: state.message,
       });
     }
-  }
+  }, [state, toast, form]);
 
-  if (formSubmitted || isSubmitSuccessful) {
+  if (state.success) {
     return (
       <div className="flex flex-col items-center justify-center text-center p-4 space-y-4">
         <PartyPopper className="w-16 h-16 text-primary" />
@@ -95,7 +114,7 @@ export function RegistrationForm() {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form action={form.handleSubmit(data => formAction(data))} className="space-y-6">
         <FormField
           control={form.control}
           name="name"
@@ -219,16 +238,7 @@ export function RegistrationForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isSubmitting}>
-          {isSubmitting ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Enviando...
-            </>
-          ) : (
-            "Finalizar Inscrição"
-          )}
-        </Button>
+        <SubmitButton />
       </form>
     </Form>
   );
