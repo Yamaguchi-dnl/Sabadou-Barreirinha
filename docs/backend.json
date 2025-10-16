@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "registration": {
@@ -37,10 +38,23 @@
           "type": "string",
           "description": "Optional observations from the registrant."
         },
+        "paymentP1": {
+          "type": "boolean",
+          "description": "Status of the first payment installment."
+        },
+        "paymentP2": {
+          "type": "boolean",
+          "description": "Status of the second payment installment."
+        },
         "createdAt": {
             "type": "string",
             "format": "date-time",
             "description": "Timestamp when the registration was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the registration was last updated."
         }
       },
       "required": [
@@ -52,10 +66,24 @@
         "paymentMethod",
         "createdAt"
       ]
+    },
+    "user": {
+      "title": "User",
+      "description": "Represents an authenticated user.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "uid": {
+          "type": "string"
+        }
+      }
     }
   },
   "auth": {
-    "providers": []
+    "providers": ["email-password"]
   },
   "firestore": {
     "/registrations/{registrationId}": {

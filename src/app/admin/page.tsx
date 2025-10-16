@@ -1,10 +1,11 @@
+
 import { initializeFirebase } from "@/firebase/server";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { RegistrationsClient } from "@/components/registrations-client";
 import type { Registration } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
-import Link from "next/link";
+import { SignOutButton } from "@/components/auth-buttons";
 import Image from "next/image";
 
 async function getRegistrations() {
@@ -15,6 +16,10 @@ async function getRegistrations() {
   
   const registrations = querySnapshot.docs.map(doc => {
     const data = doc.data();
+    // Firestore Timestamps need to be converted to a serializable format
+    const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString();
+    const updatedAt = data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : new Date().toISOString();
+
     return {
       id: doc.id,
       name: data.name,
@@ -26,8 +31,8 @@ async function getRegistrations() {
       paymentP1: data.paymentP1,
       paymentP2: data.paymentP2,
       observations: data.observations,
-      createdAt: data.createdAt.toDate().toISOString(),
-      updatedAt: data.updatedAt.toDate().toISOString(),
+      createdAt: createdAt,
+      updatedAt: updatedAt,
     };
   }) as Registration[];
   
@@ -49,7 +54,6 @@ const BackgroundArt = () => (
     </div>
 );
 
-
 export default async function AdminPage() {
   const registrations = await getRegistrations();
 
@@ -64,12 +68,12 @@ export default async function AdminPage() {
                     Visualize e gerencie todas as inscrições para o evento.
                 </p>
             </div>
-            <Button variant="outline" asChild>
-                <Link href="/">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Sair
-                </Link>
-            </Button>
+            <SignOutButton>
+              <Button variant="outline">
+                <LogOut className="mr-2 h-4 w-4" />
+                Sair
+              </Button>
+            </SignOutButton>
         </header>
 
         <main>
