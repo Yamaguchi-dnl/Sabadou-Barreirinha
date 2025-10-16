@@ -26,10 +26,10 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (!loading && user) {
+    if (user) {
         router.push('/admin');
     }
-  }, [user, loading, router]);
+  }, [user, router]);
 
 
   if (loading || user) {
