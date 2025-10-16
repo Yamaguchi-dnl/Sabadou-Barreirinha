@@ -1,3 +1,10 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-image",
+      "description": "A vibrant community gathering at an event, with hands raised in celebration.",
+      "imageUrl": "https://picsum.photos/seed/sabadou/1280/720",
+      "imageHint": "event concert"
+    }
+  ]
 }
