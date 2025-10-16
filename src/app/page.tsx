@@ -6,20 +6,11 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Calendar, Church, MapPin, Users } from "lucide-react";
 
 const Header = () => {
-    const logoImage = PlaceHolderImages.find(p => p.id === 'hero-image');
     return (
         <header className="absolute top-0 left-0 right-0 z-20 bg-transparent py-4 px-4 sm:px-6 lg:px-8">
             <div className="container mx-auto flex justify-between items-center">
             <div className="flex items-center gap-3">
-                {logoImage && (
-                <Image 
-                    src={logoImage.imageUrl}
-                    alt="Sabadou Logo"
-                    width={180}
-                    height={60}
-                    className="drop-shadow-md"
-                />
-                )}
+               
             </div>
             </div>
         </header>
