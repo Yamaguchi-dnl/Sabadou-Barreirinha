@@ -38,16 +38,6 @@ export function RegistrationForm() {
     event.preventDefault();
     setLoading(true);
 
-    if (!firestore) {
-      toast({
-        variant: "destructive",
-        title: "Ops! Algo deu errado.",
-        description: "Serviço de banco de dados não disponível.",
-      });
-      setLoading(false);
-      return;
-    }
-
     const formData = new FormData(event.currentTarget);
     const data = Object.fromEntries(formData);
     const validatedFields = formSchema.safeParse(data);
@@ -62,8 +52,17 @@ export function RegistrationForm() {
       setLoading(false);
       return;
     }
+    
+    if (!firestore) {
+      toast({
+        variant: "destructive",
+        title: "Ops! Algo deu errado.",
+        description: "Serviço de banco de dados não disponível. Tente novamente mais tarde.",
+      });
+      setLoading(false);
+      return;
+    }
 
-    const registrationsCollection = collection(firestore, "registrations");
     const newRegistrationData = {
         ...validatedFields.data,
         paymentP1: false,
@@ -72,28 +71,26 @@ export function RegistrationForm() {
         updatedAt: serverTimestamp(),
     };
 
-    addDoc(registrationsCollection, newRegistrationData)
-        .then(() => {
-            setSuccess(true);
-        })
-        .catch(async (serverError) => {
-            const permissionError = new FirestorePermissionError({
-                path: registrationsCollection.path,
-                operation: 'create',
-                requestResourceData: newRegistrationData,
-            });
-            errorEmitter.emit('permission-error', permissionError);
-            
-            console.error("Falha na inscrição:", serverError);
-            toast({
-                variant: "destructive",
-                title: "Ops! Algo deu errado.",
-                description: "Ocorreu um erro ao enviar sua inscrição. Tente novamente.",
-            });
-        })
-        .finally(() => {
-            setLoading(false);
+    try {
+        const registrationsCollection = collection(firestore, "registrations");
+        await addDoc(registrationsCollection, newRegistrationData);
+        setSuccess(true);
+    } catch (serverError) {
+        const permissionError = new FirestorePermissionError({
+            path: 'registrations',
+            operation: 'create',
+            requestResourceData: newRegistrationData,
         });
+        errorEmitter.emit('permission-error', permissionError);
+        
+        toast({
+            variant: "destructive",
+            title: "Ops! Algo deu errado.",
+            description: "Ocorreu um erro ao enviar sua inscrição. Verifique suas permissões ou tente novamente.",
+        });
+    } finally {
+        setLoading(false);
+    }
   };
 
 
