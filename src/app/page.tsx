@@ -25,13 +25,13 @@ export default function Home() {
       <Header />
       <main className="flex-grow">
         {/* Hero Section */}
-        <section className="relative h-screen flex items-center justify-center text-center text-white">
+        <section className="relative h-screen flex items-center justify-center text-center text-white overflow-hidden">
           {heroImage && (
             <Image
               src={heroImage.imageUrl}
               alt={heroImage.description}
               fill
-              className="object-cover lg:object-bottom"
+              className="object-cover lg:object-bottom animate-fade-in-down"
               data-ai-hint={heroImage.imageHint}
               priority
             />
@@ -39,7 +39,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/40 to-transparent" />
           <div className="relative z-10 p-4 max-w-4xl">
             {logoImage && (
-              <div className="mb-4 animate-fade-in-down flex justify-center">
+              <div className="mb-4 animate-fade-in-left flex justify-center">
                 <Image 
                   src={logoImage.imageUrl}
                   alt="Sabadou"
@@ -50,7 +50,7 @@ export default function Home() {
                 />
               </div>
             )}
-            <div className="animate-fade-in-up">
+            <div className="animate-fade-in-right">
               <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform">
                 <Link href="/inscricao">Inscreva-se Agora</Link>
               </Button>
