@@ -8,6 +8,7 @@ import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 import { UserProvider } from './auth/use-user';
 import { Loader2 } from 'lucide-react';
+import { FirebaseErrorListener } from '@/components/FirebaseErrorListener';
 
 type FirebaseClientProviderProps = {
   children: ReactNode;
@@ -60,7 +61,10 @@ export function FirebaseClientProvider({
       auth={firebase.auth}
       firestore={firebase.firestore}
     >
-      <UserProvider>{children}</UserProvider>
+      <UserProvider>
+        <FirebaseErrorListener />
+        {children}
+      </UserProvider>
     </FirebaseProvider>
   );
 }
