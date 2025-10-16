@@ -58,9 +58,9 @@ const ParticlesComponent = (props: { id: string }) => {
             value: "#e12323",
           },
           links: {
-            color: "#ffffff",
+            color: "#e12323",
             distance: 150,
-            enable: false,
+            enable: true,
             opacity: 0.4,
             width: 1,
           },
