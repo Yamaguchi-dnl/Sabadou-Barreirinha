@@ -1,43 +1,8 @@
 
-import { initializeFirebase } from "@/firebase/server";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { RegistrationsClient } from "@/components/registrations-client";
-import type { Registration } from "@/lib/types";
+import { SignOutButton } from "@/components/auth-buttons";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
-import { SignOutButton } from "@/components/auth-buttons";
-import Image from "next/image";
-
-async function getRegistrations() {
-  const { firestore } = await initializeFirebase();
-  const registrationsCollection = collection(firestore, "registrations");
-  const q = query(registrationsCollection, orderBy("createdAt", "desc"));
-  const querySnapshot = await getDocs(q);
-  
-  const registrations = querySnapshot.docs.map(doc => {
-    const data = doc.data();
-    // Firestore Timestamps need to be converted to a serializable format
-    const createdAt = data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString();
-    const updatedAt = data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : new Date().toISOString();
-
-    return {
-      id: doc.id,
-      name: data.name,
-      cpf: data.cpf,
-      age: data.age,
-      email: data.email,
-      phone: data.phone,
-      paymentMethod: data.paymentMethod,
-      paymentP1: data.paymentP1,
-      paymentP2: data.paymentP2,
-      observations: data.observations,
-      createdAt: createdAt,
-      updatedAt: updatedAt,
-    };
-  }) as Registration[];
-  
-  return registrations;
-}
 
 const Dot = ({ style }: { style: React.CSSProperties }) => <span className="absolute h-1.5 w-1.5 rounded-full bg-primary/50" style={style} />;
 
@@ -54,12 +19,10 @@ const BackgroundArt = () => (
     </div>
 );
 
-export default async function AdminPage() {
-  const registrations = await getRegistrations();
-
+export default function AdminPage() {
   return (
     <div className="relative flex min-h-dvh w-full flex-col items-center bg-white p-4 sm:p-6 md:p-8 lg:p-12">
-        <BackgroundArt />
+      <BackgroundArt />
       <div className="w-full max-w-screen-xl z-10">
         <header className="mb-8 flex items-center justify-between">
             <div>
@@ -77,12 +40,10 @@ export default async function AdminPage() {
         </header>
 
         <main>
-          <RegistrationsClient initialData={registrations} />
+          {/* O RegistrationsClient agora busca seus próprios dados no lado do cliente */}
+          <RegistrationsClient />
         </main>
       </div>
     </div>
   );
 }
-
-// Revalidate the page every 30 seconds to get fresh data
-export const revalidate = 30;

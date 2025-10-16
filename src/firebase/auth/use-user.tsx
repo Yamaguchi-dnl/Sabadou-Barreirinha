@@ -6,6 +6,8 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
+  setPersistence,
+  browserLocalPersistence,
 } from 'firebase/auth';
 import {
   useState,
@@ -13,8 +15,10 @@ import {
   createContext,
   useContext,
   useMemo,
+  useCallback,
 } from 'react';
 import { useAuth as useFirebaseAuth } from '@/firebase/provider';
+import Cookies from 'js-cookie';
 
 type AuthContextType = {
   user: User | null;
@@ -35,26 +39,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setLoading(false);
       return;
     }
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-      setLoading(false);
-    });
-    return () => unsubscribe();
+    
+    // Use local persistence
+    setPersistence(auth, browserLocalPersistence).then(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (user) => {
+            setUser(user);
+            if (user) {
+                const token = await user.getIdToken();
+                Cookies.set('firebaseIdToken', token, { expires: 7 }); // expires in 7 days
+            } else {
+                Cookies.remove('firebaseIdToken');
+            }
+            setLoading(false);
+        });
+        return () => unsubscribe();
+    }).catch(error => {
+        console.error("Error setting auth persistence:", error);
+        setLoading(false);
+    })
+
   }, [auth]);
 
-  const signInWithEmail = async (email: string, pass: string) => {
+  const signInWithEmail = useCallback(async (email: string, pass: string) => {
     if (!auth) throw new Error('Auth service not available');
     return signInWithEmailAndPassword(auth, email, pass);
-  };
+  }, [auth]);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     if (!auth) throw new Error('Auth service not available');
     return firebaseSignOut(auth);
-  };
+  },[auth]);
 
   const value = useMemo(
     () => ({ user, loading, signInWithEmail, signOut }),
-    [user, loading]
+    [user, loading, signInWithEmail, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

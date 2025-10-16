@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -24,39 +25,80 @@ import { updatePaymentStatus } from "@/app/actions";
 import type { Registration } from "@/lib/types";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Download, Search, Users, Wallet, ListFilter, UserCheck, UserX } from "lucide-react";
+import { Download, Search, ListFilter, UserCheck, UserX, Users, Loader2 } from "lucide-react";
 import { CSVLink } from "react-csv";
+import { useFirestore } from "@/firebase/provider";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { Skeleton } from "./ui/skeleton";
 
-interface RegistrationsClientProps {
-  initialData: Registration[];
-}
-
-const StatCard = ({ title, value, icon: Icon }: { title: string, value: number, icon: React.ElementType }) => (
+const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number, icon: React.ElementType, isLoading?: boolean }) => (
     <Card className="flex-1 p-6">
         <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
             <Icon className="h-5 w-5 text-primary" />
         </div>
-        <p className="mt-2 text-3xl font-bold">{value}</p>
+        {isLoading ? (
+          <Skeleton className="h-8 w-1/2 mt-2" />
+        ) : (
+          <p className="mt-2 text-3xl font-bold">{value}</p>
+        )}
     </Card>
 );
 
-export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
+export function RegistrationsClient() {
   const { toast } = useToast();
-  const [registrations, setRegistrations] = React.useState(initialData);
+  const [registrations, setRegistrations] = React.useState<Registration[]>([]);
+  const [loading, setLoading] = React.useState(true);
   const [searchTerm, setSearchTerm] = React.useState("");
   const [filter, setFilter] = React.useState<"all" | "paid" | "pending" | "partial">("all");
   const [isClient, setIsClient] = React.useState(false);
+  const firestore = useFirestore();
 
   React.useEffect(() => {
     setIsClient(true);
-  }, []);
+    if (!firestore) return;
+
+    const registrationsCollection = collection(firestore, "registrations");
+    const q = query(registrationsCollection, orderBy("createdAt", "desc"));
+    
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const regs = querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id,
+          name: data.name,
+          cpf: data.cpf,
+          age: data.age,
+          email: data.email,
+          phone: data.phone,
+          paymentMethod: data.paymentMethod,
+          paymentP1: data.paymentP1,
+          paymentP2: data.paymentP2,
+          observations: data.observations,
+          createdAt: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString(),
+          updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : new Date().toISOString(),
+        } as Registration;
+      });
+      setRegistrations(regs);
+      setLoading(false);
+    }, (error) => {
+        console.error("Error fetching registrations: ", error);
+        toast({
+            variant: "destructive",
+            title: "Erro ao buscar inscrições",
+            description: "Não foi possível carregar os dados. Verifique suas permissões ou a conexão.",
+        });
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [firestore, toast]);
+
 
   const handlePaymentChange = async (id: string, p1: boolean, p2: boolean) => {
     const originalState = registrations.find(reg => reg.id === id);
     if (!originalState) return;
 
-    // Optimistic update
     setRegistrations(prev =>
       prev.map(reg => (reg.id === id ? { ...reg, paymentP1: p1, paymentP2: p2 } : reg))
     );
@@ -64,7 +106,6 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
     const result = await updatePaymentStatus(id, p1, p2);
 
     if (!result.success) {
-      // Revert on failure
       setRegistrations(prev =>
         prev.map(reg => (reg.id === id ? { ...reg, paymentP1: originalState.paymentP1, paymentP2: originalState.paymentP2 } : reg))
       );
@@ -85,7 +126,6 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
     if (reg.paymentMethod === 'À vista') {
         return reg.paymentP1 ? 'paid' : 'pending';
     }
-    // Parcelado 2x
     if (reg.paymentP1 && reg.paymentP2) return 'paid';
     if (reg.paymentP1 || reg.paymentP2) return 'partial';
     return 'pending';
@@ -140,9 +180,9 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
   return (
     <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <StatCard title="Total de Inscritos" value={totalRegistrations} icon={Users} />
-            <StatCard title="Pagamentos Confirmados" value={paidRegistrations} icon={UserCheck} />
-            <StatCard title="Pagamentos Pendentes" value={pendingRegistrations} icon={UserX} />
+            <StatCard title="Total de Inscritos" value={totalRegistrations} icon={Users} isLoading={loading} />
+            <StatCard title="Pagamentos Confirmados" value={paidRegistrations} icon={UserCheck} isLoading={loading} />
+            <StatCard title="Pagamentos Pendentes" value={pendingRegistrations} icon={UserX} isLoading={loading} />
         </div>
 
         <div className="flex flex-col md:flex-row items-center gap-4">
@@ -195,52 +235,67 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filteredRegistrations.map((registration) => (
-              <TableRow key={registration.id}>
-                <TableCell>
-                  <div className="flex items-center space-x-4">
-                     <div className="flex items-center space-x-2">
-                        <Checkbox 
-                            id={`p1-${registration.id}`}
-                            checked={registration.paymentP1}
-                            onCheckedChange={(checked) => handlePaymentChange(registration.id, !!checked, registration.paymentP2)}
-                         />
-                         <label htmlFor={`p1-${registration.id}`} className="text-sm font-medium">P1</label>
+            {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                    <TableRow key={i}>
+                        <TableCell><Skeleton className="h-6 w-24" /></TableCell>
+                        <TableCell><Skeleton className="h-6 w-32" /></TableCell>
+                        <TableCell className="hidden md:table-cell"><Skeleton className="h-6 w-28" /></TableCell>
+                        <TableCell className="hidden lg:table-cell"><Skeleton className="h-6 w-40" /></TableCell>
+                        <TableCell className="hidden sm:table-cell"><Skeleton className="h-6 w-24" /></TableCell>
+                        <TableCell className="hidden md:table-cell"><Skeleton className="h-6 w-10" /></TableCell>
+                        <TableCell className="hidden lg:table-cell"><Skeleton className="h-6 w-16" /></TableCell>
+                    </TableRow>
+                ))
+            ) : filteredRegistrations.length > 0 ? (
+              filteredRegistrations.map((registration) => (
+                <TableRow key={registration.id}>
+                  <TableCell>
+                    <div className="flex items-center space-x-4">
+                      <div className="flex items-center space-x-2">
+                          <Checkbox 
+                              id={`p1-${registration.id}`}
+                              checked={registration.paymentP1}
+                              onCheckedChange={(checked) => handlePaymentChange(registration.id, !!checked, registration.paymentP2)}
+                          />
+                          <label htmlFor={`p1-${registration.id}`} className="text-sm font-medium">P1</label>
+                      </div>
+                      {registration.paymentMethod === 'Parcelado 2x' && (
+                          <div className="flex items-center space-x-2">
+                              <Checkbox 
+                                  id={`p2-${registration.id}`}
+                                  checked={registration.paymentP2}
+                                  onCheckedChange={(checked) => handlePaymentChange(registration.id, registration.paymentP1, !!checked)}
+                              />
+                              <label htmlFor={`p2-${registration.id}`} className="text-sm font-medium">P2</label>
+                          </div>
+                      )}
                     </div>
-                    {registration.paymentMethod === 'Parcelado 2x' && (
-                        <div className="flex items-center space-x-2">
-                            <Checkbox 
-                                id={`p2-${registration.id}`}
-                                checked={registration.paymentP2}
-                                onCheckedChange={(checked) => handlePaymentChange(registration.id, registration.paymentP1, !!checked)}
-                            />
-                            <label htmlFor={`p2-${registration.id}`} className="text-sm font-medium">P2</label>
-                        </div>
-                    )}
-                  </div>
-                </TableCell>
-                <TableCell className="font-medium">{registration.name}</TableCell>
-                <TableCell className="hidden md:table-cell">{registration.cpf}</TableCell>
-                <TableCell className="hidden lg:table-cell">
-                    <div className="flex flex-col">
-                        <span>{registration.email}</span>
-                        <span className="text-muted-foreground">{registration.phone}</span>
-                    </div>
-                </TableCell>
-                <TableCell className="hidden sm:table-cell">{registration.paymentMethod}</TableCell>
-                <TableCell className="hidden md:table-cell">{registration.age}</TableCell>
-                <TableCell className="hidden lg:table-cell">
-                   {format(new Date(registration.createdAt), "dd/MM/yy", { locale: ptBR })}
-                </TableCell>
-              </TableRow>
-            ))}
+                  </TableCell>
+                  <TableCell className="font-medium">{registration.name}</TableCell>
+                  <TableCell className="hidden md:table-cell">{registration.cpf}</TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                      <div className="flex flex-col">
+                          <span>{registration.email}</span>
+                          <span className="text-muted-foreground">{registration.phone}</span>
+                      </div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">{registration.paymentMethod}</TableCell>
+                  <TableCell className="hidden md:table-cell">{registration.age}</TableCell>
+                  <TableCell className="hidden lg:table-cell">
+                    {format(new Date(registration.createdAt), "dd/MM/yy", { locale: ptBR })}
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+                <TableRow>
+                    <TableCell colSpan={7} className="text-center text-muted-foreground p-8">
+                        Nenhuma inscrição encontrada para os filtros aplicados.
+                    </TableCell>
+                </TableRow>
+            )}
           </TableBody>
         </Table>
-         {filteredRegistrations.length === 0 && (
-            <div className="text-center text-muted-foreground p-8">
-                Nenhuma inscrição encontrada para os filtros aplicados.
-            </div>
-        )}
       </Card>
     </div>
   );

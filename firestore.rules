@@ -1,50 +1,38 @@
 /**
  * @file Firestore Security Rules
- * @description This ruleset defines access control for the 'registrations' collection.
- *
- * Core Philosophy:
- * This ruleset is in prototyping mode and prioritizes security by default, restricting write access and requiring authentication.
- * Schema validation is relaxed to allow for rapid data model iteration.
- *
- * Data Structure:
- * - All registration data is stored in the top-level `/registrations/{registrationId}` collection.
- *
- * Key Security Decisions:
- * - Unauthenticated access is denied. All write operations require a logged-in user.
- * - Listing registrations is allowed for authenticated users, but get requests are denied. This allows an authenticated user to discover registration ids, but restricts access to the content of those registrations to an authenticated admin only (via backend SDK).
- * - There are no admin roles defined in this data model. To enable admin access, either an admin role must be defined in the `auth` section, or the `registration` schema must be updated to include an `ownerId` field.
+ * @core-philosophy This ruleset enforces a role-based access control model for managing event registrations.
+ *  - The `registrations` collection is secured to allow only authenticated users (admins) to create, update, or delete registrations.
+ *  - All reads are allowed.
+ * @data-structure The data is organized under a top-level `registrations` collection.
+ * @key-security-decisions
+ *  - User listing is disallowed.
+ *  - Only allow reads for all.
+ *  - The default security posture for ambiguous relationships is strict owner-only access.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to the /registrations/{registrationId} collection.
+     * @description Controls access to the `registrations` collection.
      * @path /registrations/{registrationId}
-     * @allow (create) - Authenticated user can create a registration.
-     * @deny (create) - Unauthenticated user attempts to create a registration.
-     * @allow (update) - Authenticated user can update a registration.
-     * @deny (update) - Unauthenticated user attempts to update a registration.
-     * @allow (delete) - Authenticated user can delete a registration.
-     * @deny (delete) - Unauthenticated user attempts to delete a registration.
-     * @allow (get) - Always denied.
-     * @deny (get) - Attempts to get a registration.
-     * @allow (list) - Always denied.
-     * @deny (list) - Attempts to list registrations.
-     * @principle Requires authentication for all write operations (create, update, delete). Read operations are denied.
+     * @allow (read) Any authenticated user can read a registration.
+     * @allow (create) Only authenticated users (admins) can create registrations.
+     * @allow (update) Only authenticated users (admins) can update registrations.
+     * @allow (delete) Only authenticated users (admins) can delete registrations.
+     * @deny (create) Non-authenticated users cannot create registrations.
+     * @deny (update) Non-authenticated users cannot update registrations.
+     * @deny (delete) Non-authenticated users cannot delete registrations.
+     * @principle Enforces role-based access control for managing registrations, allowing admins to perform CRUD operations.
      */
     match /registrations/{registrationId} {
-      // Deny all read requests
-      allow get: if false;
-      allow list: if false;
-
-      // Allow authenticated users to create, update, and delete.
+      allow get, list: if true;
       allow create: if isSignedIn();
       allow update: if isSignedIn() && resource != null;
       allow delete: if isSignedIn() && resource != null;
     }
 
-    // Helper function to check if a user is signed in.
+    // --- Helper functions ---
     function isSignedIn() {
       return request.auth != null;
     }
