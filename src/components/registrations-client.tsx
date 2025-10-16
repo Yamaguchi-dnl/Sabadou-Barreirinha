@@ -25,13 +25,13 @@ import { updatePaymentStatus } from "@/app/actions";
 import type { Registration } from "@/lib/types";
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
-import { Download, Search, ListFilter, UserCheck, UserX, Users, Loader2 } from "lucide-react";
+import { Download, Search, ListFilter, UserCheck, UserX, Users } from "lucide-react";
 import { CSVLink } from "react-csv";
 import { useFirestore } from "@/firebase/provider";
 import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
 import { Skeleton } from "./ui/skeleton";
 
-const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number, icon: React.ElementType, isLoading?: boolean }) => (
+const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, value: number | string, icon: React.ElementType, isLoading?: boolean }) => (
     <Card className="flex-1 p-6">
         <div className="flex items-center justify-between">
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
@@ -45,10 +45,14 @@ const StatCard = ({ title, value, icon: Icon, isLoading }: { title: string, valu
     </Card>
 );
 
-export function RegistrationsClient() {
+type RegistrationsClientProps = {
+  initialData: Registration[];
+};
+
+export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
   const { toast } = useToast();
-  const [registrations, setRegistrations] = React.useState<Registration[]>([]);
-  const [loading, setLoading] = React.useState(true);
+  const [registrations, setRegistrations] = React.useState<Registration[]>(initialData);
+  const [loading, setLoading] = React.useState(initialData.length === 0); // Só mostra loading se não houver dados iniciais
   const [searchTerm, setSearchTerm] = React.useState("");
   const [filter, setFilter] = React.useState<"all" | "paid" | "pending" | "partial">("all");
   const [isClient, setIsClient] = React.useState(false);
@@ -80,25 +84,26 @@ export function RegistrationsClient() {
         } as Registration;
       });
       setRegistrations(regs);
-      setLoading(false);
+      if (loading) setLoading(false);
     }, (error) => {
         console.error("Error fetching registrations: ", error);
         toast({
             variant: "destructive",
             title: "Erro ao buscar inscrições",
-            description: "Não foi possível carregar os dados. Verifique suas permissões ou a conexão.",
+            description: "Não foi possível carregar os dados em tempo real. Verifique suas permissões ou a conexão.",
         });
         setLoading(false);
     });
 
     return () => unsubscribe();
-  }, [firestore, toast]);
+  }, [firestore, toast, loading]);
 
 
   const handlePaymentChange = async (id: string, p1: boolean, p2: boolean) => {
     const originalState = registrations.find(reg => reg.id === id);
     if (!originalState) return;
 
+    // Optimistic update
     setRegistrations(prev =>
       prev.map(reg => (reg.id === id ? { ...reg, paymentP1: p1, paymentP2: p2 } : reg))
     );
@@ -106,8 +111,9 @@ export function RegistrationsClient() {
     const result = await updatePaymentStatus(id, p1, p2);
 
     if (!result.success) {
+      // Revert on failure
       setRegistrations(prev =>
-        prev.map(reg => (reg.id === id ? { ...reg, paymentP1: originalState.paymentP1, paymentP2: originalState.paymentP2 } : reg))
+        prev.map(reg => (reg.id === id ? originalState : reg))
       );
       toast({
         variant: "destructive",
@@ -151,7 +157,7 @@ export function RegistrationsClient() {
 
   const totalRegistrations = registrations.length;
   const paidRegistrations = registrations.filter(r => getPaymentStatus(r) === 'paid').length;
-  const pendingRegistrations = registrations.filter(r => getPaymentStatus(r) === 'pending' || getPaymentStatus(r) === 'partial').length;
+  const pendingRegistrations = totalRegistrations - paidRegistrations;
   
   const csvData = filteredRegistrations.map(r => ({
     Nome: r.name,
@@ -180,9 +186,9 @@ export function RegistrationsClient() {
   return (
     <div className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <StatCard title="Total de Inscritos" value={totalRegistrations} icon={Users} isLoading={loading} />
-            <StatCard title="Pagamentos Confirmados" value={paidRegistrations} icon={UserCheck} isLoading={loading} />
-            <StatCard title="Pagamentos Pendentes" value={pendingRegistrations} icon={UserX} isLoading={loading} />
+            <StatCard title="Total de Inscritos" value={loading ? '...' : totalRegistrations} icon={Users} isLoading={loading} />
+            <StatCard title="Pagamentos Confirmados" value={loading ? '...' : paidRegistrations} icon={UserCheck} isLoading={loading} />
+            <StatCard title="Pagamentos Pendentes" value={loading ? '...' : pendingRegistrations} icon={UserX} isLoading={loading} />
         </div>
 
         <div className="flex flex-col md:flex-row items-center gap-4">
