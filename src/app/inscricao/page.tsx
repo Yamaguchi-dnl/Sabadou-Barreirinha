@@ -43,20 +43,20 @@ export default function InscricaoPage() {
 
   return (
     <div className="flex flex-col min-h-dvh items-center justify-center bg-gray-100 dark:bg-gray-900 p-4 py-12">
-      <div className="absolute top-8">
+       <div className="mb-8">
         <Link href="/">
           {logoImage && (
             <Image
               src={logoImage.imageUrl}
               alt="Sabadou"
-              width={200}
-              height={75}
+              width={250}
+              height={94}
               className="drop-shadow-lg"
             />
           )}
         </Link>
       </div>
-      <Card className="w-full max-w-lg md:max-w-2xl">
+      <Card className="w-full max-w-lg md:max-w-4xl">
         <CardHeader className="text-center">
           <CardTitle>Inscrição Sabadou</CardTitle>
           <CardDescription>
