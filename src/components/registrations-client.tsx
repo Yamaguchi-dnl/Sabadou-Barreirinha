@@ -60,7 +60,10 @@ export function RegistrationsClient({ initialData }: RegistrationsClientProps) {
 
   React.useEffect(() => {
     setIsClient(true);
-    if (!firestore) return;
+    if (!firestore) {
+        setLoading(false);
+        return;
+    };
 
     setLoading(true);
     const registrationsCollection = collection(firestore, "registrations");

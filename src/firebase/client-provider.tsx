@@ -6,6 +6,8 @@ import { FirebaseProvider } from './provider';
 import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
+import { UserProvider } from './auth/use-user';
+import { Skeleton } from '@/components/ui/skeleton';
 
 type FirebaseClientProviderProps = {
   children: ReactNode;
@@ -29,7 +31,17 @@ export function FirebaseClientProvider({
   }, []);
 
   if (!firebase) {
-    return null; // Or a loading spinner
+    return (
+        <div className="flex h-screen w-screen items-center justify-center">
+            <div className="flex flex-col items-center gap-4">
+                <Skeleton className="h-12 w-12 rounded-full" />
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-[250px]" />
+                    <Skeleton className="h-4 w-[200px]" />
+                </div>
+            </div>
+        </div>
+    );
   }
 
   return (
@@ -38,7 +50,7 @@ export function FirebaseClientProvider({
       auth={firebase.auth}
       firestore={firebase.firestore}
     >
-      {children}
+      <UserProvider>{children}</UserProvider>
     </FirebaseProvider>
   );
 }

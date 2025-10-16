@@ -27,8 +27,8 @@ export default function RootLayout({
       <body className={`${ptSans.variable} font-body antialiased`}>
         <FirebaseClientProvider>
           {children}
-          <Toaster />
         </FirebaseClientProvider>
+        <Toaster />
       </body>
     </html>
   );

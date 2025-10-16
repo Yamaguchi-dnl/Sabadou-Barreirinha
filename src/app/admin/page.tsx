@@ -1,4 +1,6 @@
+
 import { RegistrationsClient } from "@/components/registrations-client";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const Dot = ({ style }: { style: React.CSSProperties }) => <span className="absolute h-1.5 w-1.5 rounded-full bg-primary/50" style={style} />;
 
@@ -15,8 +17,8 @@ const BackgroundArt = () => (
     </div>
 );
 
+
 export default function AdminPage() {
-  // Os dados serão buscados no lado do cliente em tempo real.
   const initialRegistrations = [];
 
   return (
@@ -30,6 +32,7 @@ export default function AdminPage() {
                     Visualize e gerencie todas as inscrições para o evento.
                 </p>
             </div>
+            <SignOutButton />
         </header>
 
         <main>
