@@ -9,8 +9,8 @@ const formSchema = z.object({
   name: z.string().min(2, {
     message: "O nome deve ter pelo menos 2 caracteres.",
   }),
-  cpf: z.string().regex(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/, {
-    message: "CPF inválido. Use o formato 000.000.000-00.",
+  cpf: z.string().min(11, {
+    message: "CPF deve ter pelo menos 11 caracteres.",
   }),
   age: z.coerce.number().min(12, "Você deve ter no mínimo 12 anos.").max(27, "Você deve ter no máximo 27 anos."),
   email: z.string().email({
