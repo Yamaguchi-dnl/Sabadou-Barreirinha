@@ -47,9 +47,9 @@
           "description": "Status of the second payment installment."
         },
         "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Timestamp when the registration was created."
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the registration was created."
         },
         "updatedAt": {
           "type": "string",
@@ -84,7 +84,7 @@
   },
   "auth": {
     "providers": [
-      "email-password"
+      "email_password"
     ]
   },
   "firestore": {
