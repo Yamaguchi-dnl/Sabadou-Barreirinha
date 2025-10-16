@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useCallback } from "react";
@@ -14,7 +13,7 @@ const ParticlesComponent = (props: { id: string }) => {
 
   const particlesLoaded = useCallback(
     async (container: Container | undefined) => {
-      await console.log(container);
+      // Intentionally left blank
     },
     []
   );
