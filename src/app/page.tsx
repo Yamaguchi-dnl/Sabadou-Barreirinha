@@ -50,9 +50,6 @@ export default function Home() {
                 />
               </div>
             )}
-            <p className="max-w-2xl mx-auto text-lg md:text-xl mb-8 drop-shadow-md animate-fade-in-up">
-              Junte-se a nós para uma noite inesquecível de adoração, comunidade e celebração. Um evento para renovar sua fé e conectar-se com outros jovens.
-            </p>
             <Dialog>
               <DialogTrigger asChild>
                 <Button size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform">
