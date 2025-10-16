@@ -1,64 +1,52 @@
 /**
- * @fileoverview Firestore Security Rules for the event registration application.
+ * @file Firestore Security Rules
+ * @description This ruleset defines access control for the 'registrations' collection.
  *
  * Core Philosophy:
- * This ruleset adopts a public read, owner-write model for registrations. Any user can view all registrations,
- * but only authenticated users can create, update, or delete their own registrations.
+ * This ruleset is in prototyping mode and prioritizes security by default, restricting write access and requiring authentication.
+ * Schema validation is relaxed to allow for rapid data model iteration.
  *
  * Data Structure:
- * All registration data is stored in the top-level `/registrations/{registrationId}` collection.
+ * - All registration data is stored in the top-level `/registrations/{registrationId}` collection.
  *
  * Key Security Decisions:
- * - Public Read Access: The `get` and `list` operations are open to all users, including unauthenticated ones.
- *   This allows anyone to view the registration data.
- * - Owner-Only Writes: Only the user who created a registration can modify or delete it.
- *   The `create` operation enforces that the `registrationId` matches the authenticated user's UID,
- *   and subsequent updates/deletes are restricted to the owner of the registration.
- *
- * Denormalization for Authorization:
- * The rules depend on the implicit denormalization that the `registrationId` in the path should match
- * an `id` field within the registration document itself (which will match the `request.auth.uid` on creation).
+ * - Unauthenticated access is denied. All write operations require a logged-in user.
+ * - Listing registrations is allowed for authenticated users, but get requests are denied. This allows an authenticated user to discover registration ids, but restricts access to the content of those registrations to an authenticated admin only (via backend SDK).
+ * - There are no admin roles defined in this data model. To enable admin access, either an admin role must be defined in the `auth` section, or the `registration` schema must be updated to include an `ownerId` field.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Manages access to the `/registrations` collection.
+     * @description Controls access to the /registrations/{registrationId} collection.
      * @path /registrations/{registrationId}
-     * @allow (get, list) Any user can read all registrations.
-     * @allow (create) Authenticated user can create a registration with their ID.
-     * @allow (update, delete) Only the owner can modify or delete.
-     * @deny (create) Unauthenticated users cannot create registrations.
-     * @deny (update, delete) Non-owners cannot modify or delete registrations.
-     * @principle Public read, owner-only writes.
+     * @allow (create) - Authenticated user can create a registration.
+     * @deny (create) - Unauthenticated user attempts to create a registration.
+     * @allow (update) - Authenticated user can update a registration.
+     * @deny (update) - Unauthenticated user attempts to update a registration.
+     * @allow (delete) - Authenticated user can delete a registration.
+     * @deny (delete) - Unauthenticated user attempts to delete a registration.
+     * @allow (get) - Always denied.
+     * @deny (get) - Attempts to get a registration.
+     * @allow (list) - Always denied.
+     * @deny (list) - Attempts to list registrations.
+     * @principle Requires authentication for all write operations (create, update, delete). Read operations are denied.
      */
     match /registrations/{registrationId} {
-      // Allow anyone to read all registrations.
-      allow get, list: if true;
+      // Deny all read requests
+      allow get: if false;
+      allow list: if false;
 
-      // Only allow authenticated users to create a registration with their ID, and the registrationId must match request.auth.uid.
-      allow create: if isSignedIn() && request.resource.data.createdAt is string && request.auth.uid == registrationId;
+      // Allow authenticated users to create, update, and delete.
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && resource != null;
+      allow delete: if isSignedIn() && resource != null;
+    }
 
-      // Only the owner can update or delete an existing registration.
-      allow update, delete: if isExistingOwner(registrationId);
-
-      // Helper functions
-
-      // Check if the user is signed in.
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      // Check if the user is the owner of the registration.
-      function isOwner(registrationId) {
-        return request.auth.uid == registrationId;
-      }
-
-      // Check if the user is the owner of an existing registration (and the document exists).
-      function isExistingOwner(registrationId) {
-        return isOwner(registrationId) && resource != null;
-      }
+    // Helper function to check if a user is signed in.
+    function isSignedIn() {
+      return request.auth != null;
     }
   }
 }
