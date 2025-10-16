@@ -2,15 +2,15 @@
   "placeholderImages": [
     {
       "id": "hero-image",
-      "description": "A vibrant community gathering at an event, with hands raised in celebration.",
-      "imageUrl": "https://ik.imagekit.io/leosmc2zb/PACK%20MJ%20FLAME(1).png?updatedAt=1759763592066",
-      "imageHint": "event celebration"
-    },
-    {
-      "id": "logo-image",
       "description": "Sabadou event logo",
       "imageUrl": "https://ik.imagekit.io/leosmc2zb/85BBE3BA-ED01-4350-8D2C-8229A6DB5068.jpeg?updatedAt=1759767668409",
       "imageHint": "event logo"
+    },
+    {
+      "id": "logo-image",
+      "description": "A vibrant community gathering at an event, with hands raised in celebration.",
+      "imageUrl": "https://ik.imagekit.io/leosmc2zb/PACK%20MJ%20FLAME(1).png?updatedAt=1759763592066",
+      "imageHint": "event celebration"
     }
   ]
 }
