@@ -55,13 +55,13 @@ const ParticlesComponent = (props: { id: string }) => {
         },
         particles: {
           color: {
-            value: "hsl(var(--primary))",
+            value: "#e12323",
           },
           links: {
-            color: "hsl(var(--primary))",
+            color: "#ffffff",
             distance: 150,
             enable: false,
-            opacity: 0.2,
+            opacity: 0.4,
             width: 1,
           },
           collisions: {
@@ -71,7 +71,7 @@ const ParticlesComponent = (props: { id: string }) => {
             direction: "none",
             enable: true,
             outModes: {
-              default: "bounce",
+              default: "out",
             },
             random: false,
             speed: 1.6,
@@ -85,13 +85,13 @@ const ParticlesComponent = (props: { id: string }) => {
             value: 24,
           },
           opacity: {
-            value: 0.8,
+            value: 1,
           },
           shape: {
             type: "circle",
           },
           size: {
-            value: { min: 1, max: 5 },
+            value: { min: 1, max: 3 },
           },
         },
         detectRetina: true,
