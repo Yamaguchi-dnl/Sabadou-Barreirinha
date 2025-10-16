@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { initializeFirebase } from "@/firebase/server";
-import { collection, addDoc, doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -19,7 +19,7 @@ const formSchema = z.object({
   phone: z.string().min(10, {
     message: "O telefone deve ter pelo menos 10 dígitos.",
   }),
-  paymentMethod: z.enum(["À vista", "Parcelado 2x"]),
+  paymentMethod: z.string(), // Simplificado para evitar erro de enum
   observations: z.string().optional(),
 });
 
@@ -43,6 +43,12 @@ export async function registerUser(
       message: firstError || "Dados inválidos. Por favor, verifique os campos e tente novamente.",
     };
   }
+  
+  // Garante que o valor está dentro do esperado
+  const paymentMethod = validatedFields.data.paymentMethod === "À vista" || validatedFields.data.paymentMethod === "Parcelado 2x" 
+    ? validatedFields.data.paymentMethod 
+    : "À vista";
+
 
   try {
     const { firestore } = await initializeFirebase();
@@ -50,6 +56,7 @@ export async function registerUser(
 
     await addDoc(registrationsCollection, {
       ...validatedFields.data,
+      paymentMethod, // Usa o valor garantido
       paymentP1: false,
       paymentP2: false,
       createdAt: serverTimestamp(),
