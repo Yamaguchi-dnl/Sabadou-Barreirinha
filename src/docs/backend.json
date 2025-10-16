@@ -1,0 +1,77 @@
+{
+  "entities": {
+    "registration": {
+      "title": "Registration",
+      "description": "Represents a user registration for the event.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the registrant."
+        },
+        "cpf": {
+          "type": "string",
+          "description": "Registrant's CPF."
+        },
+        "age": {
+          "type": "number",
+          "description": "Registrant's age."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Registrant's email address."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Registrant's phone number."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "À vista",
+            "Parcelado 2x"
+          ]
+        },
+        "observations": {
+          "type": "string",
+          "description": "Optional observations from the registrant."
+        },
+        "paymentStatus": {
+          "type": "boolean",
+          "description": "Indicates if the registration has been paid."
+        },
+        "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the registration was created."
+        },
+        "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Timestamp when the registration was last updated."
+        }
+      },
+      "required": [
+        "name",
+        "cpf",
+        "age",
+        "email",
+        "phone",
+        "paymentMethod",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": []
+  },
+  "firestore": {
+    "/registrations/{registrationId}": {
+      "schema": {
+        "$ref": "#/entities/registration"
+      },
+      "description": "Collection of event registrations."
+    }
+  }
+}
