@@ -27,7 +27,7 @@ const Footer = () => (
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
-  const logoImage = PlaceHolderImages.find(p => p.id === 'hero-image');
+  const logoImage = PlaceHolderImages.find(p => p.id === 'logo-image');
 
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
