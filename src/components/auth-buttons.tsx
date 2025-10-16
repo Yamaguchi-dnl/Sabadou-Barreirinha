@@ -12,6 +12,8 @@ export const SignOutButton = ({ children }: { children: React.ReactElement }) =>
     try {
       await signOut();
       router.push('/login');
+       // Força o reload da página para garantir que o middleware reavalie o estado
+      router.refresh();
     } catch (error) {
       console.error('Error signing out:', error);
     }

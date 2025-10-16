@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             setUser(user);
             if (user) {
                 const token = await user.getIdToken();
-                Cookies.set('firebaseIdToken', token, { expires: 7 }); // expires in 7 days
+                Cookies.set('firebaseIdToken', token, { expires: 7, secure: true, sameSite: 'lax' }); 
             } else {
                 Cookies.remove('firebaseIdToken');
             }
@@ -62,12 +62,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signInWithEmail = useCallback(async (email: string, pass: string) => {
     if (!auth) throw new Error('Auth service not available');
-    return signInWithEmailAndPassword(auth, email, pass);
+    const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+    const token = await userCredential.user.getIdToken();
+    Cookies.set('firebaseIdToken', token, { expires: 7, secure: true, sameSite: 'lax' });
+    return userCredential;
   }, [auth]);
 
   const signOut = useCallback(async () => {
     if (!auth) throw new Error('Auth service not available');
-    return firebaseSignOut(auth);
+    await firebaseSignOut(auth);
+    Cookies.remove('firebaseIdToken');
   },[auth]);
 
   const value = useMemo(

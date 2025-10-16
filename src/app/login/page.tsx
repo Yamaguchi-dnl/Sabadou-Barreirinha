@@ -14,21 +14,30 @@ import { Label } from '@/components/ui/label';
 import { useAuth } from '@/firebase/auth/use-user';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, useEffect } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import Link from 'next/link';
 
 export default function LoginPage() {
-  const { signInWithEmail, user } = useAuth();
+  const { signInWithEmail, user, loading } = useAuth();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (!loading && user) {
+        router.push('/admin');
+    }
+  }, [user, loading, router]);
 
-  if (user) {
-    router.push('/admin');
-    return null;
+
+  if (loading || user) {
+    return (
+        <main className="flex min-h-screen flex-col items-center justify-center">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        </main>
+    );
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
