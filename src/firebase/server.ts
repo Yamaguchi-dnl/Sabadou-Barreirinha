@@ -2,7 +2,6 @@ import { getApps, initializeApp, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { firebaseConfig } from '@/firebase/config';
 
-// Initialize Firebase
 let app;
 if (!getApps().length) {
   app = initializeApp(firebaseConfig);
@@ -12,6 +11,7 @@ if (!getApps().length) {
 
 const firestore = getFirestore(app);
 
+// As this is a server-only file, we can export the initialized instances directly.
 export const initializeFirebase = async () => {
-  return { firestore };
+    return { firestore };
 };

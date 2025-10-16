@@ -10,7 +10,5 @@ export const initializeFirebase = async () => {
   const auth = getAuth(app);
   const firestore = getFirestore(app);
 
-  // Removido o bloco que conectava aos emuladores que causava o erro.
-
   return { app, auth, firestore };
 };
