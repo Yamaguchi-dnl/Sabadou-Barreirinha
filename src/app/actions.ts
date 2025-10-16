@@ -3,7 +3,7 @@
 
 import { z } from "zod";
 import { initializeFirebase } from "@/firebase/server";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 
 const formSchema = z.object({
   name: z.string().min(2, {
