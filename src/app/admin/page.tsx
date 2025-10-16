@@ -34,11 +34,10 @@ async function getRegistrations() {
   return registrations;
 }
 
-const Dot = () => <span className="absolute h-1.5 w-1.5 rounded-full bg-primary/50" />;
+const Dot = ({ style }: { style: React.CSSProperties }) => <span className="absolute h-1.5 w-1.5 rounded-full bg-primary/50" style={style} />;
 
 const BackgroundArt = () => (
     <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        {/* Red dots pattern */}
         <Dot style={{ top: '10%', left: '15%' }} />
         <Dot style={{ top: '20%', left: '80%' }} />
         <Dot style={{ top: '5%', left: '92%' }} />
@@ -47,14 +46,6 @@ const BackgroundArt = () => (
         <Dot style={{ top: '90%', left: '10%' }} />
         <Dot style={{ top: '40%', left: '5%' }} />
         <Dot style={{ top: '70%', left: '30%' }} />
-
-        {/* Decorative lines/shapes */}
-        <div className="absolute top-[8%] right-[10%] w-32 h-24">
-            <Image src="/triangle.svg" alt="" layout="fill" />
-        </div>
-        <div className="absolute bottom-[5%] left-[15%] w-24 h-20 transform rotate-45">
-             <Image src="/triangle.svg" alt="" layout="fill" className="opacity-50" />
-        </div>
     </div>
 );
 
