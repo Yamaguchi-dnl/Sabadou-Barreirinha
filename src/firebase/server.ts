@@ -1,6 +1,6 @@
 import { getApps, initializeApp, getApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
-import { firebaseConfig } from './config';
+import { firebaseConfig } from '@/firebase/config';
 
 // Initialize Firebase
 let app;
