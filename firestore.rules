@@ -1,29 +1,25 @@
 /**
- * @file Firestore Security Rules
- * @core-philosophy This ruleset enforces a role-based access control model for managing event registrations.
- *  - The `registrations` collection is secured to allow only authenticated users (admins) to create, update, or delete registrations.
- *  - All reads are allowed.
- * @data-structure The data is organized under a top-level `registrations` collection.
- * @key-security-decisions
- *  - User listing is disallowed.
- *  - Only allow reads for all.
- *  - The default security posture for ambiguous relationships is strict owner-only access.
+ * @file Overview
+ * Core Philosophy: This ruleset prioritizes securing the 'registrations' collection with public read access while restricting write access to authenticated users.
+ * Data Structure: The Firestore database contains a single top-level collection, 'registrations', where each document represents an event registration.
+ * Key Security Decisions:
+ *   - Public Read Access: Any user, authenticated or not, can read the registration details.
+ *   - Authenticated Write Access: Only authenticated users can create, update, or delete registrations.
+ *   - No User Listing: Listing all users is not permitted.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to the `registrations` collection.
+     * @description Allows public read access to event registrations while restricting write access to authenticated users.
      * @path /registrations/{registrationId}
-     * @allow (read) Any authenticated user can read a registration.
-     * @allow (create) Only authenticated users (admins) can create registrations.
-     * @allow (update) Only authenticated users (admins) can update registrations.
-     * @allow (delete) Only authenticated users (admins) can delete registrations.
-     * @deny (create) Non-authenticated users cannot create registrations.
-     * @deny (update) Non-authenticated users cannot update registrations.
-     * @deny (delete) Non-authenticated users cannot delete registrations.
-     * @principle Enforces role-based access control for managing registrations, allowing admins to perform CRUD operations.
+     * @allow (get, list): Any user can read registration data.
+     * @allow (create): An authenticated user can create a new registration.
+     * @allow (update, delete): An authenticated user can update or delete a registration.
+     * @deny (create): An unauthenticated user attempts to create a registration.
+     * @deny (update, delete): An unauthenticated user attempts to update or delete a registration.
+     * @principle Allows public reads with authenticated writes, focusing on securing writes.
      */
     match /registrations/{registrationId} {
       allow get, list: if true;
@@ -32,7 +28,7 @@ service cloud.firestore {
       allow delete: if isSignedIn() && resource != null;
     }
 
-    // --- Helper functions ---
+    // Global helper function to check if a user is signed in.
     function isSignedIn() {
       return request.auth != null;
     }
