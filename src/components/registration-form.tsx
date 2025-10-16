@@ -15,6 +15,7 @@ import { useFirestore } from "@/firebase/provider";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { errorEmitter } from "@/firebase/error-emitter";
 import { FirestorePermissionError } from "@/firebase/errors";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 
 const formSchema = z.object({
@@ -95,15 +96,42 @@ export function RegistrationForm() {
 
 
   if (success) {
+    // Exibe o diálogo de sucesso em vez da mensagem inline.
     return (
-      <div className="flex flex-col items-center justify-center text-center p-4 space-y-4">
-        <PartyPopper className="w-16 h-16 text-primary" />
-        <h3 className="text-xl font-semibold">Obrigado por se inscrever!</h3>
-        <p className="text-muted-foreground">Sua inscrição foi enviada com sucesso! Entraremos em contato em breve com mais informações.</p>
-        <Button asChild className="w-full">
-          <Link href="/">Voltar para a Home</Link>
-        </Button>
-      </div>
+      <Dialog open={success} onOpenChange={(open) => !open && setSuccess(false)}>
+          <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                      <PartyPopper className="h-6 w-6 text-primary" />
+                      Inscrição quase finalizada!
+                  </DialogTitle>
+                  <DialogDescription className="pt-4">
+                      Sua pré-inscrição foi um sucesso! Para garantir sua vaga, siga os passos abaixo:
+                  </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-4 py-4 text-sm">
+                  <div className="p-3 bg-muted/50 rounded-lg">
+                      <p className="font-semibold">1. Faça o pagamento via PIX</p>
+                      <p className="text-muted-foreground">Chave PIX (E-mail): <span className="font-mono text-primary">mjbrnha@gmail.com</span></p>
+                      <p className="text-muted-foreground">Valor: R$80,00 (ou a 1ª parcela de R$40,00)</p>
+                  </div>
+                  <div className="p-3 bg-muted/50 rounded-lg">
+                      <p className="font-semibold">2. Envie o comprovante</p>
+                      <p className="text-muted-foreground">Clique no botão abaixo para nos enviar o comprovante de pagamento pelo WhatsApp.</p>
+                  </div>
+              </div>
+              <DialogFooter className="sm:justify-start gap-2">
+                  <Button asChild className="w-full">
+                      <a href="https://wa.me/?text=Ol%C3%A1%21%20Gostaria%20de%20enviar%20meu%20comprovante%20de%20inscri%C3%A7%C3%A3o%20para%20o%20Sabadou." target="_blank" rel="noopener noreferrer">
+                          Enviar Comprovante
+                      </a>
+                  </Button>
+                   <Button asChild variant="outline" className="w-full" onClick={() => setSuccess(false)}>
+                        <Link href="/">Fechar</Link>
+                   </Button>
+              </DialogFooter>
+          </DialogContent>
+      </Dialog>
     );
   }
 
