@@ -2,7 +2,7 @@
 "use server";
 
 import { z } from "zod";
-import { initializeFirebase } from "@/firebase/server";
+import { firestore } from "@/firebase/server";
 import { collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 
 const formSchema = z.object({
@@ -19,7 +19,7 @@ const formSchema = z.object({
   phone: z.string().min(10, {
     message: "O telefone deve ter pelo menos 10 dígitos.",
   }),
-  paymentMethod: z.string(), // Simplificado para evitar erro de enum
+  paymentMethod: z.string(),
   observations: z.string().optional(),
 });
 
@@ -51,7 +51,6 @@ export async function registerUser(
 
 
   try {
-    const { firestore } = await initializeFirebase();
     const registrationsCollection = collection(firestore, "registrations");
 
     await addDoc(registrationsCollection, {
@@ -79,7 +78,6 @@ export async function registerUser(
 
 export async function updatePaymentStatus(id: string, p1Status: boolean, p2Status: boolean): Promise<{ success: boolean; message: string }> {
   try {
-    const { firestore } = await initializeFirebase();
     const registrationRef = doc(firestore, 'registrations', id);
     await updateDoc(registrationRef, {
       paymentP1: p1Status,
