@@ -1,30 +1,23 @@
 /**
- * @fileoverview Firestore Security Rules for the event registration app.
- *
- * Core Philosophy:
- * This ruleset is in prototyping mode. It focuses on securing write access to the 'registrations' collection.
- * Read access is public.
- *
- * Data Structure:
- * Registrations are stored in a flat collection at the root: `/registrations/{registrationId}`.
- *
- * Key Security Decisions:
- * - Anyone can read the registration data.
- * - Only authenticated users can create registration entries.
- *
+ * @file Firestore Security Rules
+ * @core-philosophy This ruleset is in prototyping mode. It allows anyone to read the registrations,
+ * but only allows authenticated users to create registrations.
+ * It does not implement any authorization checks for updates or deletes.
+ * @data-structure The data is stored in the /registrations/{registrationId} collection.
+ * @key-security-decisions No schema validation is performed during this stage, except relational integrity and data consistency.
+ * All timestamps are trusted from the client.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Allows anyone to read registration data, but restricts write access to authenticated users.
+     * @description Grants read access to anyone and create access to authenticated users for registrations.
      * @path /registrations/{registrationId}
-     * @allow (get, list): Any user can read registration data.
-     * @allow (create): Authenticated users can create new registrations.
-     * @deny (create): Unauthenticated users cannot create registrations.
-     * @deny (update, delete): Only authenticated users can update or delete registrations.
-     * @principle Public read, authenticated write for registrations.
+     * @allow (get, list) Anyone can read registration details.
+     * @allow (create) Authenticated user can create a new registration.
+     * @deny (update, delete) No one can update or delete a registration.
+     * @principle Allows public reads and authenticated creates.
      */
     match /registrations/{registrationId} {
       allow get, list: if true;
@@ -32,13 +25,11 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    //--------------------------------------------------------------------------------------------------
-    //  HELPER FUNCTIONS
-    //--------------------------------------------------------------------------------------------------
+    // ----- Helper functions -----
 
     /**
      * @description Checks if the user is signed in.
-     * @return {boolean} True if the user is signed in, false otherwise.
+     * @return {bool} True if the user is signed in, false otherwise.
      */
     function isSignedIn() {
       return request.auth != null;
