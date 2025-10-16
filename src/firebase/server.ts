@@ -1,11 +1,10 @@
 
-import { getApps, initializeApp, getApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { firebaseConfig } from '@/firebase/config';
+import admin from 'firebase-admin';
 
-// Initialize Firebase for the server
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const firestore = getFirestore(app);
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
-// As this is a server-only file, we can export the initialized instances directly.
+const firestore = admin.firestore();
+
 export { firestore };
