@@ -3,14 +3,13 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
 import { useAuth, useUser } from '@/firebase/auth/use-user';
 import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -22,12 +21,20 @@ import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import Link from "next/link";
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [signUpEmail, setSignUpEmail] = useState('');
+  const [signUpPassword, setSignUpPassword] = useState('');
+  
+  const [loginError, setLoginError] = useState<string | null>(null);
+  const [signUpError, setSignUpError] = useState<string | null>(null);
+
+  const [loginLoading, setLoginLoading] = useState(false);
+  const [signUpLoading, setSignUpLoading] = useState(false);
+
   const router = useRouter();
   const auth = useAuth();
   const { user, isLoading: isUserLoading } = useUser();
@@ -41,19 +48,19 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-    setLoading(true);
+    setLoginError(null);
+    setLoginLoading(true);
 
     if (!auth) {
-        setError("Serviço de autenticação não disponível. Tente novamente mais tarde.");
-        setLoading(false);
+        setLoginError("Serviço de autenticação não disponível. Tente novamente mais tarde.");
+        setLoginLoading(false);
         return;
     }
 
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
       toast({
         title: 'Login bem-sucedido!',
         description: 'Redirecionando para o painel de controle...',
@@ -71,13 +78,49 @@ export default function LoginPage() {
           errorMessage = 'O formato do e-mail é inválido.';
           break;
       }
-      setError(errorMessage);
+      setLoginError(errorMessage);
     } finally {
-      setLoading(false);
+      setLoginLoading(false);
     }
   };
 
-  // Enquanto o estado do usuário está carregando, não mostra nada para evitar piscar.
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSignUpError(null);
+    setSignUpLoading(true);
+
+    if (!auth) {
+        setSignUpError("Serviço de autenticação não disponível. Tente novamente mais tarde.");
+        setSignUpLoading(false);
+        return;
+    }
+
+    try {
+      await createUserWithEmailAndPassword(auth, signUpEmail, signUpPassword);
+      toast({
+        title: 'Conta criada com sucesso!',
+        description: 'Você já pode fazer o login.',
+      });
+       // O useEffect cuidará do redirecionamento após o estado de auth mudar
+    } catch (err: any) {
+        let errorMessage = 'Ocorreu um erro desconhecido. Tente novamente.';
+        switch (err.code) {
+            case 'auth/email-already-in-use':
+                errorMessage = 'Este e-mail já está sendo utilizado por outra conta.';
+                break;
+            case 'auth/invalid-email':
+                errorMessage = 'O formato do e-mail é inválido.';
+                break;
+            case 'auth/weak-password':
+                errorMessage = 'A senha é muito fraca. Ela deve ter pelo menos 6 caracteres.';
+                break;
+        }
+        setSignUpError(errorMessage);
+    } finally {
+        setSignUpLoading(false);
+    }
+  };
+
   if (isUserLoading || user) {
     return (
         <div className="flex h-screen w-screen items-center justify-center">
@@ -102,50 +145,101 @@ export default function LoginPage() {
             </Link>
         </div>
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
-          <CardDescription>
-            Entre com seu e-mail e senha para acessar o painel.
-          </CardDescription>
-        </CardHeader>
-        <form onSubmit={handleSubmit}>
-          <CardContent className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="password">Senha</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-            {error && (
-                <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
-                </Alert>
-            )}
-          </CardContent>
-          <CardFooter>
-            <Button className="w-full" type="submit" disabled={loading}>
-              {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Entrar
-            </Button>
-          </CardFooter>
-        </form>
+          <Tabs defaultValue="login">
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Entrar</TabsTrigger>
+                <TabsTrigger value="signup">Criar Conta</TabsTrigger>
+            </TabsList>
+            <TabsContent value="login">
+                <CardHeader>
+                <CardTitle className="text-2xl">Login</CardTitle>
+                <CardDescription>
+                    Entre com seu e-mail e senha para acessar o painel.
+                </CardDescription>
+                </CardHeader>
+                <form onSubmit={handleLogin}>
+                <CardContent className="grid gap-4">
+                    <div className="grid gap-2">
+                    <Label htmlFor="login-email">Email</Label>
+                    <Input
+                        id="login-email"
+                        type="email"
+                        placeholder="m@example.com"
+                        required
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        disabled={loginLoading}
+                    />
+                    </div>
+                    <div className="grid gap-2">
+                    <Label htmlFor="login-password">Senha</Label>
+                    <Input
+                        id="login-password"
+                        type="password"
+                        required
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        disabled={loginLoading}
+                    />
+                    </div>
+                    {loginError && (
+                        <Alert variant="destructive">
+                            <AlertDescription>{loginError}</AlertDescription>
+                        </Alert>
+                    )}
+                     <Button className="w-full" type="submit" disabled={loginLoading}>
+                        {loginLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Entrar
+                    </Button>
+                </CardContent>
+                </form>
+            </TabsContent>
+            <TabsContent value="signup">
+                <CardHeader>
+                    <CardTitle className="text-2xl">Criar Conta</CardTitle>
+                    <CardDescription>
+                        Crie uma nova conta para gerenciar as inscrições.
+                    </CardDescription>
+                </CardHeader>
+                 <form onSubmit={handleSignUp}>
+                    <CardContent className="grid gap-4">
+                        <div className="grid gap-2">
+                            <Label htmlFor="signup-email">Email</Label>
+                            <Input
+                                id="signup-email"
+                                type="email"
+                                placeholder="seu@email.com"
+                                required
+                                value={signUpEmail}
+                                onChange={(e) => setSignUpEmail(e.target.value)}
+                                disabled={signUpLoading}
+                            />
+                        </div>
+                        <div className="grid gap-2">
+                            <Label htmlFor="signup-password">Senha</Label>
+                            <Input
+                                id="signup-password"
+                                type="password"
+                                required
+                                placeholder="Mínimo 6 caracteres"
+                                value={signUpPassword}
+                                onChange={(e) => setSignUpPassword(e.target.value)}
+                                disabled={signUpLoading}
+                            />
+                        </div>
+                        {signUpError && (
+                            <Alert variant="destructive">
+                                <AlertDescription>{signUpError}</AlertDescription>
+                            </Alert>
+                        )}
+                         <Button className="w-full" type="submit" disabled={signUpLoading}>
+                            {signUpLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Criar Conta
+                        </Button>
+                    </CardContent>
+                </form>
+            </TabsContent>
+          </Tabs>
       </Card>
     </div>
   );
