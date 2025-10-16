@@ -67,6 +67,7 @@ export default function LoginPage() {
       });
       // O useEffect cuidará do redirecionamento
     } catch (err: any) {
+      console.error("Firebase Login Error:", err);
       let errorMessage = 'Ocorreu um erro desconhecido. Tente novamente.';
       switch (err.code) {
         case 'auth/user-not-found':
@@ -106,6 +107,7 @@ export default function LoginPage() {
       });
        // O useEffect cuidará do redirecionamento após o estado de auth mudar
     } catch (err: any) {
+        console.error("Firebase SignUp Error:", err);
         let errorMessage = 'Ocorreu um erro desconhecido. Tente novamente.';
         switch (err.code) {
             case 'auth/email-already-in-use':
