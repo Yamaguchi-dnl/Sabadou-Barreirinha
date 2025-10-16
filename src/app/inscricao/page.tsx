@@ -22,7 +22,7 @@ import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 
 export default function InscricaoPage() {
-  const logoImage = PlaceHolderImages.find((p) => p.id === "logo-image");
+  const logoImage = PlaceHolderImages.find((p) => p.id === "hero-image");
 
   const eventDetails = [
     {
@@ -49,14 +49,14 @@ export default function InscricaoPage() {
             <Image
               src={logoImage.imageUrl}
               alt="Sabadou"
-              width={250}
-              height={94}
+              width={400}
+              height={150}
               className="drop-shadow-lg"
             />
           )}
         </Link>
       </div>
-      <Card className="w-full max-w-lg md:max-w-4xl">
+      <Card className="w-full max-w-lg md:max-w-4xl xl:max-w-6xl">
         <CardHeader className="text-center">
           <CardTitle>Inscrição Sabadou</CardTitle>
           <CardDescription>
