@@ -17,17 +17,9 @@ const Header = () => {
     );
 };
 
-const Footer = () => (
-    <footer className="bg-muted text-muted-foreground py-8">
-        <div className="container mx-auto text-center">
-            <p className="text-sm">&copy; {new Date().getFullYear()} Sabadou. Todos os direitos reservados.</p>
-        </div>
-    </footer>
-);
-
 export default function Home() {
-  const heroImage = PlaceHolderImages.find(p => p.id === 'logo-image');
-  const logoImage = PlaceHolderImages.find(p => p.id === 'hero-image');
+  const heroImage = PlaceHolderImages.find(p => p.id === 'hero-image');
+  const logoImage = PlaceHolderImages.find(p => p.id === 'logo-image');
 
   return (
     <div className="flex flex-col min-h-dvh bg-background text-foreground">
@@ -80,7 +72,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }
