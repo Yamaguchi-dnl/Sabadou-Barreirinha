@@ -6,7 +6,8 @@ export type Registration = {
     email: string;
     phone: string;
     paymentMethod: "À vista" | "Parcelado 2x";
-    paymentStatus: boolean;
+    paymentP1: boolean;
+    paymentP2: boolean;
     observations?: string;
     createdAt: string;
     updatedAt: string;

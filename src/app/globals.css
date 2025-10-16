@@ -82,3 +82,8 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Custom checkbox color */
+.form-checkbox:checked {
+  color: hsl(var(--primary));
+}

@@ -46,7 +46,8 @@ export async function registerUser(
 
     await addDoc(registrationsCollection, {
       ...validatedFields.data,
-      paymentStatus: false,
+      paymentP1: false,
+      paymentP2: false,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
@@ -65,12 +66,13 @@ export async function registerUser(
   }
 }
 
-export async function updatePaymentStatus(id: string, status: boolean): Promise<{ success: boolean; message: string }> {
+export async function updatePaymentStatus(id: string, p1Status: boolean, p2Status: boolean): Promise<{ success: boolean; message: string }> {
   try {
     const { firestore } = await initializeFirebase();
     const registrationRef = doc(firestore, 'registrations', id);
     await updateDoc(registrationRef, {
-      paymentStatus: status,
+      paymentP1: p1Status,
+      paymentP2: p2Status,
       updatedAt: serverTimestamp(),
     });
     return { success: true, message: 'Status de pagamento atualizado com sucesso.' };
