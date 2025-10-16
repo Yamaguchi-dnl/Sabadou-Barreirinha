@@ -1,3 +1,4 @@
+
 "use server";
 
 import { z } from "zod";
@@ -28,6 +29,7 @@ type FormState = {
 }
 
 export async function registerUser(
+  prevState: FormState,
   values: z.infer<typeof formSchema>
 ): Promise<FormState> {
   const validatedFields = formSchema.safeParse(values);

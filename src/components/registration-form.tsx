@@ -2,7 +2,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useFormState } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +17,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { registerUser } from "@/app/actions";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
@@ -45,7 +45,6 @@ const formSchema = z.object({
 
 export function RegistrationForm() {
   const { toast } = useToast();
-  const [isPending, setIsPending] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
   
   const form = useForm<z.infer<typeof formSchema>>({
@@ -61,10 +60,10 @@ export function RegistrationForm() {
     },
   });
 
+  const { isSubmitting, isSubmitSuccessful } = form.formState;
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    setIsPending(true);
-    const result = await registerUser(values);
-    setIsPending(false);
+    const result = await registerUser({ success: false, message: '' }, values);
 
     if (result.success) {
       toast({
@@ -81,7 +80,7 @@ export function RegistrationForm() {
     }
   }
 
-  if (formSubmitted) {
+  if (formSubmitted || isSubmitSuccessful) {
     return (
       <div className="flex flex-col items-center justify-center text-center p-4 space-y-4">
         <PartyPopper className="w-16 h-16 text-primary" />
@@ -220,8 +219,8 @@ export function RegistrationForm() {
             </FormItem>
           )}
         />
-        <Button type="submit" className="w-full" disabled={isPending}>
-          {isPending ? (
+        <Button type="submit" className="w-full" disabled={isSubmitting}>
+          {isSubmitting ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Enviando...
