@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { registerUser } from "@/app/actions";
-import { useEffect, useActionState } from "react";
+import { useEffect } from "react";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
@@ -41,6 +42,7 @@ export function RegistrationForm() {
   const [state, formAction] = useActionState(registerUser, initialState);
 
    useEffect(() => {
+    // Exibe o toast de erro apenas se houver uma mensagem e o formulário não tiver sido enviado com sucesso.
     if (state?.message && !state.success) {
       toast({
         variant: "destructive",
@@ -50,6 +52,7 @@ export function RegistrationForm() {
     }
   }, [state, toast]);
 
+  // Se o formulário foi enviado com sucesso, mostra a mensagem de sucesso.
   if (state.success) {
     return (
       <div className="flex flex-col items-center justify-center text-center p-4 space-y-4">
@@ -63,6 +66,7 @@ export function RegistrationForm() {
     );
   }
 
+  // Renderiza o formulário
   return (
     <form action={formAction} className="space-y-6">
         <div className="space-y-2">

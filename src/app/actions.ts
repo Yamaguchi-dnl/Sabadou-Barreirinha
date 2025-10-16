@@ -5,6 +5,7 @@ import { z } from "zod";
 import { firestore } from "@/firebase/server";
 import { collection, addDoc, serverTimestamp, doc, updateDoc } from "firebase/firestore";
 
+// Schema para validação dos dados do formulário
 const formSchema = z.object({
   name: z.string().min(2, {
     message: "O nome deve ter pelo menos 2 caracteres.",
@@ -19,7 +20,9 @@ const formSchema = z.object({
   phone: z.string().min(10, {
     message: "O telefone deve ter pelo menos 10 dígitos.",
   }),
-  paymentMethod: z.string(),
+  paymentMethod: z.enum(["À vista", "Parcelado 2x"], {
+    errorMap: () => ({ message: "Por favor, selecione uma forma de pagamento." }),
+  }),
   observations: z.string().optional(),
 });
 
@@ -28,6 +31,7 @@ type FormState = {
     message: string;
 }
 
+// Server Action para registrar o usuário
 export async function registerUser(
   prevState: FormState,
   formData: FormData
@@ -36,6 +40,7 @@ export async function registerUser(
   const data = Object.fromEntries(formData);
   const validatedFields = formSchema.safeParse(data);
 
+  // Se a validação falhar, retorna a primeira mensagem de erro
   if (!validatedFields.success) {
     const firstError = validatedFields.error.errors[0]?.message;
     return {
@@ -43,19 +48,13 @@ export async function registerUser(
       message: firstError || "Dados inválidos. Por favor, verifique os campos e tente novamente.",
     };
   }
-  
-  // Garante que o valor está dentro do esperado
-  const paymentMethod = validatedFields.data.paymentMethod === "À vista" || validatedFields.data.paymentMethod === "Parcelado 2x" 
-    ? validatedFields.data.paymentMethod 
-    : "À vista";
-
 
   try {
     const registrationsCollection = collection(firestore, "registrations");
 
+    // Adiciona o novo documento à coleção "registrations"
     await addDoc(registrationsCollection, {
       ...validatedFields.data,
-      paymentMethod, // Usa o valor garantido
       paymentP1: false,
       paymentP2: false,
       createdAt: serverTimestamp(),
@@ -76,6 +75,7 @@ export async function registerUser(
   }
 }
 
+// Server Action para atualizar o status do pagamento
 export async function updatePaymentStatus(id: string, p1Status: boolean, p2Status: boolean): Promise<{ success: boolean; message: string }> {
   try {
     const registrationRef = doc(firestore, 'registrations', id);
