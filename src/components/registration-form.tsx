@@ -1,17 +1,7 @@
 
 "use client";
 
-import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { registerUser } from "@/app/actions";
@@ -21,24 +11,8 @@ import { Loader2, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 import { Textarea } from "./ui/textarea";
-
-const formSchema = z.object({
-  name: z.string().min(2, {
-    message: "O nome deve ter pelo menos 2 caracteres.",
-  }),
-  cpf: z.string().regex(/^\d{3}\.\d{3}\.\d{3}-\d{2}$/, {
-    message: "CPF inválido. Use o formato 000.000.000-00.",
-  }),
-  age: z.coerce.number().min(12, "Você deve ter no mínimo 12 anos.").max(27, "Você deve ter no máximo 27 anos."),
-  email: z.string().email({
-    message: "Por favor, insira um e-mail válido.",
-  }),
-  phone: z.string().min(10, {
-    message: "O telefone deve ter pelo menos 10 dígitos.",
-  }),
-  paymentMethod: z.enum(["À vista", "Parcelado 2x"]),
-  observations: z.string().optional(),
-});
+import { FormDescription } from "./ui/form";
+import { Label } from "@/components/ui/label";
 
 
 const initialState = {
@@ -154,4 +128,3 @@ export function RegistrationForm() {
     </form>
   );
 }
-
