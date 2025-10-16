@@ -1,9 +1,7 @@
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { RegistrationForm } from "@/components/registration-form";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Calendar, Church, MapPin, Users } from "lucide-react";
+import Link from "next/link";
 
 const Header = () => {
     return (
@@ -50,22 +48,9 @@ export default function Home() {
                 />
               </div>
             )}
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform">
-                  Inscreva-se Agora
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>Formulário de Inscrição</DialogTitle>
-                  <DialogDescription>
-                    Preencha seus dados para garantir sua vaga no Sabadou.
-                  </DialogDescription>
-                </DialogHeader>
-                <RegistrationForm />
-              </DialogContent>
-            </Dialog>
+            <Button asChild size="lg" className="text-lg px-8 py-6 rounded-full shadow-lg transform hover:scale-105 transition-transform">
+              <Link href="/inscricao">Inscreva-se Agora</Link>
+            </Button>
           </div>
         </section>
       </main>

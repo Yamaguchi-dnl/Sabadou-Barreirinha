@@ -17,7 +17,8 @@ import { useToast } from "@/hooks/use-toast";
 import { registerUser } from "@/app/actions";
 import { useState } from "react";
 import { Loader2, PartyPopper } from "lucide-react";
-import { DialogClose } from "@/components/ui/dialog";
+import Link from "next/link";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -67,16 +68,16 @@ export function RegistrationForm() {
         <PartyPopper className="w-16 h-16 text-primary" />
         <h3 className="text-xl font-semibold">Obrigado por se inscrever!</h3>
         <p className="text-muted-foreground">Estamos animados para te ver no Sabadou.</p>
-        <DialogClose asChild>
-          <Button className="w-full">Fechar</Button>
-        </DialogClose>
+        <Button asChild className="w-full">
+          <Link href="/">Voltar para a Home</Link>
+        </Button>
       </div>
     );
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <FormField
           control={form.control}
           name="name"
